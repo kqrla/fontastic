@@ -14,7 +14,15 @@
   font-display: swap;
 }
 
-@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Kalam:wght@300;400;700&family=Inter:wght@300;400;500;600&display=swap");
+@font-face {
+  font-family: "fontasy-hand";
+  src: url("/fonts/hand.woff") format("woff");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap");
 
 @theme inline {
   --radius-sm: 10px;
@@ -25,7 +33,7 @@
   --radius-3xl: 48px;
 
   --font-serif: "tiempos", "Iowan Old Style", Georgia, serif;
-  --font-hand: "Caveat", "Kalam", cursive;
+  --font-hand: "fontasy-hand", "Iowan Old Style", cursive;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
   --color-background: var(--background);

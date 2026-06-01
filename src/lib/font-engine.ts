@@ -2,7 +2,7 @@
  * font engine - turns project glyph svg paths into a real .ttf/.otf in browser.
  * uses opentype.js. paths are authored in a 1000-unit design box (y-up after flip).
  */
-import opentype from "opentype.js";
+import * as opentype from "opentype.js";
 import type { FontProject } from "./font-store";
 
 const UPM = 1000;
