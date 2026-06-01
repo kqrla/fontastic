@@ -9,12 +9,42 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TemplatesRouteImport } from './routes/templates'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as LanguagesRouteImport } from './routes/languages'
+import { Route as KerningRouteImport } from './routes/kerning'
+import { Route as InspoRouteImport } from './routes/inspo'
 import { Route as GlyphsRouteImport } from './routes/glyphs'
 import { Route as FontsRouteImport } from './routes/fonts'
 import { Route as ExportRouteImport } from './routes/export'
 import { Route as EditorRouteImport } from './routes/editor'
 import { Route as IndexRouteImport } from './routes/index'
 
+const TemplatesRoute = TemplatesRouteImport.update({
+  id: '/templates',
+  path: '/templates',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LanguagesRoute = LanguagesRouteImport.update({
+  id: '/languages',
+  path: '/languages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KerningRoute = KerningRouteImport.update({
+  id: '/kerning',
+  path: '/kerning',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InspoRoute = InspoRouteImport.update({
+  id: '/inspo',
+  path: '/inspo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GlyphsRoute = GlyphsRouteImport.update({
   id: '/glyphs',
   path: '/glyphs',
@@ -47,6 +77,11 @@ export interface FileRoutesByFullPath {
   '/export': typeof ExportRoute
   '/fonts': typeof FontsRoute
   '/glyphs': typeof GlyphsRoute
+  '/inspo': typeof InspoRoute
+  '/kerning': typeof KerningRoute
+  '/languages': typeof LanguagesRoute
+  '/settings': typeof SettingsRoute
+  '/templates': typeof TemplatesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +89,11 @@ export interface FileRoutesByTo {
   '/export': typeof ExportRoute
   '/fonts': typeof FontsRoute
   '/glyphs': typeof GlyphsRoute
+  '/inspo': typeof InspoRoute
+  '/kerning': typeof KerningRoute
+  '/languages': typeof LanguagesRoute
+  '/settings': typeof SettingsRoute
+  '/templates': typeof TemplatesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +102,49 @@ export interface FileRoutesById {
   '/export': typeof ExportRoute
   '/fonts': typeof FontsRoute
   '/glyphs': typeof GlyphsRoute
+  '/inspo': typeof InspoRoute
+  '/kerning': typeof KerningRoute
+  '/languages': typeof LanguagesRoute
+  '/settings': typeof SettingsRoute
+  '/templates': typeof TemplatesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/editor' | '/export' | '/fonts' | '/glyphs'
+  fullPaths:
+    | '/'
+    | '/editor'
+    | '/export'
+    | '/fonts'
+    | '/glyphs'
+    | '/inspo'
+    | '/kerning'
+    | '/languages'
+    | '/settings'
+    | '/templates'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/editor' | '/export' | '/fonts' | '/glyphs'
-  id: '__root__' | '/' | '/editor' | '/export' | '/fonts' | '/glyphs'
+  to:
+    | '/'
+    | '/editor'
+    | '/export'
+    | '/fonts'
+    | '/glyphs'
+    | '/inspo'
+    | '/kerning'
+    | '/languages'
+    | '/settings'
+    | '/templates'
+  id:
+    | '__root__'
+    | '/'
+    | '/editor'
+    | '/export'
+    | '/fonts'
+    | '/glyphs'
+    | '/inspo'
+    | '/kerning'
+    | '/languages'
+    | '/settings'
+    | '/templates'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,10 +153,50 @@ export interface RootRouteChildren {
   ExportRoute: typeof ExportRoute
   FontsRoute: typeof FontsRoute
   GlyphsRoute: typeof GlyphsRoute
+  InspoRoute: typeof InspoRoute
+  KerningRoute: typeof KerningRoute
+  LanguagesRoute: typeof LanguagesRoute
+  SettingsRoute: typeof SettingsRoute
+  TemplatesRoute: typeof TemplatesRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/templates': {
+      id: '/templates'
+      path: '/templates'
+      fullPath: '/templates'
+      preLoaderRoute: typeof TemplatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/languages': {
+      id: '/languages'
+      path: '/languages'
+      fullPath: '/languages'
+      preLoaderRoute: typeof LanguagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kerning': {
+      id: '/kerning'
+      path: '/kerning'
+      fullPath: '/kerning'
+      preLoaderRoute: typeof KerningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inspo': {
+      id: '/inspo'
+      path: '/inspo'
+      fullPath: '/inspo'
+      preLoaderRoute: typeof InspoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/glyphs': {
       id: '/glyphs'
       path: '/glyphs'
@@ -125,6 +241,11 @@ const rootRouteChildren: RootRouteChildren = {
   ExportRoute: ExportRoute,
   FontsRoute: FontsRoute,
   GlyphsRoute: GlyphsRoute,
+  InspoRoute: InspoRoute,
+  KerningRoute: KerningRoute,
+  LanguagesRoute: LanguagesRoute,
+  SettingsRoute: SettingsRoute,
+  TemplatesRoute: TemplatesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
