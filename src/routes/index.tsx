@@ -82,15 +82,9 @@ function Landing() {
           className="relative px-6 py-20 md:px-16 md:py-24"
           style={{ background: "color-mix(in oklch, var(--butter) 55%, var(--mint) 45%)" }}
         >
-          <Doodle className="absolute left-10 top-12 text-foreground/80" size={28}>
-            <Sun strokeWidth={1.4} />
-          </Doodle>
-          <Doodle className="absolute right-16 top-16 text-foreground/80" size={26}>
-            <Asterisk strokeWidth={1.4} />
-          </Doodle>
-          <Doodle className="absolute left-16 bottom-10 text-foreground/80" size={32}>
-            <Flower2 strokeWidth={1.2} />
-          </Doodle>
+          <Sun className="absolute left-10 top-12 text-foreground/80" size={28} strokeWidth={1.4} />
+          <Asterisk className="absolute right-16 top-16 text-foreground/80" size={26} strokeWidth={1.4} />
+          <Flower2 className="absolute left-16 bottom-10 text-foreground/80" size={32} strokeWidth={1.2} />
           <Squiggle className="absolute right-24 bottom-10 hidden md:block" />
 
           <div className="mx-auto max-w-2xl">
@@ -197,12 +191,8 @@ function Landing() {
             className="relative px-6 pb-24 pt-16 md:px-16"
             style={{ background: "color-mix(in oklch, var(--mint) 60%, var(--paper))" }}
           >
-            <Doodle className="absolute left-20 top-10 text-foreground/70" size={26}>
-              <Asterisk strokeWidth={1.4} />
-            </Doodle>
-            <Doodle className="absolute right-24 top-16 text-foreground/70" size={22}>
-              <Sparkle strokeWidth={1.4} />
-            </Doodle>
+            <Asterisk className="absolute left-20 top-10 text-foreground/70" size={26} strokeWidth={1.4} />
+            <Sparkle className="absolute right-24 top-16 text-foreground/70" size={22} strokeWidth={1.4} />
             <div className="mx-auto max-w-3xl rounded-[28px] border border-foreground/15 bg-background p-10">
               <span
                 className="inline-block rounded-full px-4 py-1 small-caps"
