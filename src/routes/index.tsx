@@ -1,7 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles, Languages, Download, Wand2, PenTool, Grid3x3 } from "lucide-react";
-import heroDoodles from "@/assets/hero-doodles.jpg";
+import {
+  ArrowRight,
+  Asterisk,
+  Check,
+  Flower2,
+  Sparkle,
+  Sun,
+} from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -17,210 +23,305 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   return (
-    <div className="min-h-screen">
-      {/* nav */}
-      <nav className="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-6">
-        <Link to="/" className="font-hand text-3xl">fontasy</Link>
-        <div className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-          <a href="#how" className="hover:text-foreground">how it works</a>
-          <a href="#showcase" className="hover:text-foreground">examples</a>
-          <a href="#langs" className="hover:text-foreground">languages</a>
-          <a href="#export" className="hover:text-foreground">export</a>
-        </div>
-        <Link to="/fonts" className="paper-card px-4 py-2 text-sm">open studio</Link>
-      </nav>
+    <div
+      className="relative min-h-screen px-4 py-6 md:px-10 md:py-8"
+      style={{
+        background: "color-mix(in oklch, var(--blush) 60%, var(--paper))",
+        backgroundImage: "none",
+      }}
+    >
+      {/* vertical edge labels */}
+      <div className="pointer-events-none absolute inset-y-0 left-3 hidden flex-col justify-between py-10 md:flex">
+        <span className="vertical-rl text-[11px] tracking-[0.4em] text-foreground/70 lowercase">
+          fontasy — studio
+        </span>
+        <span className="vertical-rl text-[11px] tracking-[0.4em] text-foreground/70 lowercase">
+          fontasy — studio
+        </span>
+      </div>
+      <div className="pointer-events-none absolute inset-y-0 right-3 hidden flex-col justify-between py-10 md:flex">
+        <span className="vertical-rl rotate-180 text-[11px] tracking-[0.4em] text-foreground/70 lowercase">
+          fontasy — studio
+        </span>
+        <span className="vertical-rl rotate-180 text-[11px] tracking-[0.4em] text-foreground/70 lowercase">
+          fontasy — studio
+        </span>
+      </div>
 
-      {/* hero */}
-      <section className="relative mx-auto max-w-[1200px] px-6 pt-10 pb-24">
-        <div className="grid items-center gap-12 md:grid-cols-[1.1fr_0.9fr]">
-          <div>
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2 rounded-full pencil-border-soft px-3 py-1 text-xs text-muted-foreground"
-            >
-              <Sparkles size={12} /> a quiet studio for type
-            </motion.div>
-            <motion.h1
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.05 }}
-              className="mt-6 font-serif-display text-[64px] leading-[1.02] tracking-tight md:text-[88px]"
-            >
-              create fonts from
-              <br />
-              <span className="font-hand text-[80px] md:text-[110px]">your handwriting</span>
-            </motion.h1>
-            <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-muted-foreground">
-              draw, upload, edit and export real .ttf and .woff files directly in your browser. fontasy feels like a sketchbook for collecting letters.
+      <div className="mx-auto max-w-[1080px] overflow-hidden rounded-[28px] bg-background shadow-[0_30px_80px_-40px_oklch(0.32_0.012_60/0.25)]">
+        {/* nav */}
+        <nav
+          className="flex items-center justify-between px-6 py-4"
+          style={{ background: "color-mix(in oklch, var(--lavender) 25%, var(--paper))" }}
+        >
+          <Link to="/" className="flex items-center gap-2">
+            <Sparkle size={16} className="text-foreground" />
+            <span className="small-caps font-medium">fontasy studio</span>
+          </Link>
+          <div className="hidden items-center gap-7 md:flex">
+            {["studio", "fonts", "glyphs", "templates", "library"].map((l, i) => {
+              const href = ["/fonts", "/fonts", "/glyphs", "/templates", "/inspo"][i];
+              return (
+                <Link key={l} to={href} className="small-caps text-foreground/70 hover:text-foreground">
+                  {l}
+                </Link>
+              );
+            })}
+          </div>
+          <Link
+            to="/fonts"
+            className="rounded-full border border-foreground/80 bg-background px-4 py-1.5 small-caps"
+          >
+            login
+          </Link>
+        </nav>
+
+        {/* hero: green-yellow with cloud headline */}
+        <section
+          className="relative px-6 py-20 md:px-16 md:py-24"
+          style={{ background: "color-mix(in oklch, var(--butter) 55%, var(--mint) 45%)" }}
+        >
+          <Sun className="absolute left-10 top-12 text-foreground/80" size={28} strokeWidth={1.4} />
+          <Asterisk className="absolute right-16 top-16 text-foreground/80" size={26} strokeWidth={1.4} />
+          <Flower2 className="absolute left-16 bottom-10 text-foreground/80" size={32} strokeWidth={1.2} />
+          <Squiggle className="absolute right-24 bottom-10 hidden md:block" />
+
+          <div className="mx-auto max-w-2xl">
+            {/* cloud-shape headline card */}
+            <div className="relative mx-auto px-10 py-10 text-center">
+              <CloudShape className="absolute inset-0 -z-10 h-full w-full text-background" />
+              <h1 className="font-serif-display text-[34px] leading-[1.15] tracking-tight md:text-[44px]">
+                draw, edit, and ship real fonts from{" "}
+                <span
+                  className="relative inline-block"
+                  style={{
+                    background: "color-mix(in oklch, var(--blush) 80%, transparent)",
+                    padding: "0 6px",
+                    borderRadius: 6,
+                  }}
+                >
+                  your handwriting
+                </span>{" "}
+                in a quiet sketchbook studio.
+              </h1>
+            </div>
+          </div>
+
+          {/* introducing card */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="mx-auto mt-12 max-w-2xl rounded-[28px] border border-foreground/15 bg-background px-10 py-10 text-center shadow-sm"
+          >
+            <div className="small-caps text-foreground/60">introducing</div>
+            <div className="relative mt-3">
+              <h2 className="font-serif-display text-[54px] leading-none md:text-[72px]">
+                fontasy
+                <Asterisk
+                  className="absolute -right-2 top-2 text-[color:var(--peach)]"
+                  size={22}
+                  strokeWidth={1.5}
+                />
+              </h2>
+            </div>
+            <p className="mx-auto mt-4 max-w-md text-sm text-muted-foreground">
+              a browser-native studio for drawing, tracing, and shipping .ttf,
+              .otf, .woff and .woff2 files. one quiet letter at a time.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link
                 to="/fonts"
-                className="blob-btn inline-flex items-center gap-2 bg-foreground px-6 py-3 text-background"
+                className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2 text-sm text-background"
               >
-                create a font <ArrowRight size={16} />
+                open the studio <ArrowRight size={14} />
               </Link>
               <Link
-                to="/glyphs"
-                className="blob-btn inline-flex items-center gap-2 pencil-border px-6 py-3"
+                to="/editor"
+                className="inline-flex items-center gap-2 rounded-full border border-foreground/40 px-5 py-2 text-sm"
               >
-                try the demo
+                try the editor
               </Link>
             </div>
-            <div className="mt-10 flex flex-wrap gap-2 text-xs text-muted-foreground">
-              {["handwritten", "serif", "sans", "calligraphy", "display", "dingbat", "multilingual"].map((t) => (
-                <span key={t} className="rounded-full pencil-border-soft px-3 py-1 lowercase">{t}</span>
-              ))}
-            </div>
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, rotate: -1 }}
-            animate={{ opacity: 1, scale: 1, rotate: -2 }}
-            transition={{ duration: 0.7, delay: 0.15 }}
-            className="paper-card overflow-hidden"
-          >
-            <img src={heroDoodles} alt="hand drawn letters scattered on cream paper" width={1536} height={1024} className="h-full w-full object-cover" />
-            <div className="flex items-center justify-between px-5 py-4">
-              <div className="font-hand text-2xl">margin scribble</div>
-              <div className="text-xs text-muted-foreground">v0.1 . 62 glyphs</div>
-            </div>
           </motion.div>
-        </div>
 
-        {/* morph preview strip */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="paper-card mt-16 grid items-center gap-4 px-6 py-5 md:grid-cols-3"
-        >
-          <div className="font-hand text-3xl">a quick brown fox</div>
-          <div className="text-center text-muted-foreground">becomes</div>
-          <div className="font-serif-display text-3xl text-right">a quick brown fox</div>
-        </motion.div>
-      </section>
-
-      {/* how */}
-      <section id="how" className="mx-auto max-w-[1200px] px-6 py-20">
-        <h2 className="font-serif-display text-4xl md:text-5xl">how it works</h2>
-        <p className="mt-2 max-w-xl text-muted-foreground">four small steps from a doodle in the margin to a real font file you can install.</p>
-        <div className="mt-10 grid gap-5 md:grid-cols-4">
-          {[
-            { i: PenTool, t: "draw a letter", d: "sketch by hand or upload a sheet. one glyph at a time is fine." },
-            { i: Grid3x3, t: "fill your grid", d: "watch your alphabet collect itself inside a soft glyph inventory." },
-            { i: Wand2, t: "add alternates", d: "make the same letter feel different in different contexts." },
-            { i: Download, t: "export & install", d: "download .ttf, .otf, .woff or .woff2 instantly." },
-          ].map((s, idx) => (
-            <div key={s.t} className="paper-card p-5">
-              <div className="grid h-10 w-10 place-items-center rounded-2xl marker-blush">
-                <s.i size={18} strokeWidth={1.6} />
-              </div>
-              <div className="mt-4 text-xs text-muted-foreground">step {idx + 1}</div>
-              <div className="font-hand text-2xl">{s.t}</div>
-              <p className="mt-1 text-sm text-muted-foreground">{s.d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* showcase */}
-      <section id="showcase" className="mx-auto max-w-[1200px] px-6 py-20">
-        <h2 className="font-serif-display text-4xl md:text-5xl">fonts made here</h2>
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
-          {[
-            { name: "notebook serif", tag: "serif . editorial", marker: "marker-mint", sample: "the quiet pages" , font: "var(--font-serif)"},
-            { name: "margin scribble", tag: "handwritten . notes", marker: "marker-blush", sample: "small thoughts", font: "var(--font-hand)" },
-            { name: "bloom display", tag: "display . posters", marker: "marker-lavender", sample: "everything blooms", font: "var(--font-serif)" },
-          ].map((f) => (
-            <div key={f.name} className="paper-card overflow-hidden">
-              <div className={`flex h-44 items-center justify-center ${f.marker}`}>
-                <span className="text-4xl" style={{ fontFamily: f.font }}>{f.sample}</span>
-              </div>
-              <div className="px-5 py-4">
-                <div className="font-hand text-2xl">{f.name}</div>
-                <div className="text-xs text-muted-foreground">{f.tag}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* languages */}
-      <section id="langs" className="mx-auto max-w-[1200px] px-6 py-20">
-        <div className="grid gap-12 md:grid-cols-2">
-          <div>
-            <h2 className="font-serif-display text-4xl md:text-5xl">multilingual, gently</h2>
-            <p className="mt-3 max-w-md text-muted-foreground">
-              add script packs the way you would tuck stickers into a planner. latin, greek, cyrillic, arabic, devanagari, kana, hangul, hebrew, thai.
-            </p>
-            <Link to="/languages" className="mt-6 inline-flex items-center gap-2 text-sm">
-              <Languages size={16} /> browse script packs
-            </Link>
+          {/* badge + crescent doodles */}
+          <div className="relative mx-auto mt-12 flex max-w-2xl items-center justify-center gap-8">
+            <StampBadge />
+            <Crescent />
           </div>
-          <div className="paper-card grid grid-cols-3 gap-4 p-6 text-center">
+        </section>
+
+        {/* sound familiar */}
+        <section className="relative bg-background px-6 py-20 md:px-16">
+          <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+            <span
+              className="pill-row small-caps"
+              style={{
+                background: "color-mix(in oklch, var(--blush) 50%, var(--paper))",
+                borderColor: "transparent",
+              }}
+            >
+              does this sound familiar?
+            </span>
+          </div>
+          <div className="mx-auto mt-8 grid max-w-3xl gap-4 md:grid-cols-2">
             {[
-              { s: "A", l: "latin" },
-              { s: "α", l: "greek" },
-              { s: "Я", l: "cyrillic" },
-              { s: "ع", l: "arabic" },
-              { s: "अ", l: "devanagari" },
-              { s: "あ", l: "kana" },
-              { s: "한", l: "hangul" },
-              { s: "א", l: "hebrew" },
-              { s: "ก", l: "thai" },
-            ].map((g) => (
-              <div key={g.l} className="pencil-border-soft py-4">
-                <div className="text-3xl font-serif-display">{g.s}</div>
-                <div className="text-[11px] text-muted-foreground">{g.l}</div>
+              { t: "your handwriting only lives in notebooks", bg: "var(--peach)" },
+              { t: "every font tool feels like a spreadsheet", bg: "var(--butter)" },
+              { t: "exporting a .ttf takes a phd in vector math", bg: "var(--butter)" },
+              { t: "you wish letters could feel a little more you", bg: "var(--peach)" },
+            ].map((row) => (
+              <div
+                key={row.t}
+                className="rounded-full px-6 py-4 text-center text-sm"
+                style={{ background: `color-mix(in oklch, ${row.bg} 55%, var(--paper))` }}
+              >
+                {row.t}
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* alternates */}
-      <section className="mx-auto max-w-[1200px] px-6 py-20">
-        <h2 className="font-serif-display text-4xl md:text-5xl">contextual alternates</h2>
-        <p className="mt-2 max-w-xl text-muted-foreground">teach a letter to behave differently depending on its neighbours. the same a becomes seven moods.</p>
-        <div className="paper-card mt-8 flex flex-wrap items-end justify-center gap-6 px-8 py-10">
-          {["a", "a", "a", "a", "a", "a", "a"].map((ch, i) => (
-            <motion.span
-              key={i}
-              initial={{ y: 6, opacity: 0 }}
-              whileInView={{ y: 0, opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.08 }}
-              className="font-hand"
-              style={{ fontSize: 64 + (i % 3) * 12, transform: `rotate(${(i - 3) * 2}deg)`, color: i % 2 === 0 ? "var(--ink)" : "var(--pencil)" }}
-            >
-              {ch}
-            </motion.span>
-          ))}
-        </div>
-      </section>
+        {/* what if you could - mint wave */}
+        <section className="relative">
+          <WaveTop />
+          <div
+            className="relative px-6 pb-24 pt-16 md:px-16"
+            style={{ background: "color-mix(in oklch, var(--mint) 60%, var(--paper))" }}
+          >
+            <Asterisk className="absolute left-20 top-10 text-foreground/70" size={26} strokeWidth={1.4} />
+            <Sparkle className="absolute right-24 top-16 text-foreground/70" size={22} strokeWidth={1.4} />
+            <div className="mx-auto max-w-3xl rounded-[28px] border border-foreground/15 bg-background p-10">
+              <span
+                className="inline-block rounded-full px-4 py-1 small-caps"
+                style={{
+                  background: "color-mix(in oklch, var(--lavender) 35%, var(--paper))",
+                }}
+              >
+                what if you could…
+              </span>
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
+                {[
+                  "draw a single glyph and have a real font fill itself in",
+                  "trace a printed worksheet with a phone camera",
+                  "edit auto-traced vectors with draggable nodes",
+                  "ship multilingual families without leaving the browser",
+                  "give every letter four moods that change in context",
+                  "export .ttf, .otf, .woff and .woff2 in one click",
+                ].map((line) => (
+                  <div key={line} className="flex items-start gap-3 text-sm">
+                    <span className="mt-0.5 grid h-5 w-5 place-items-center rounded-full border border-foreground/60">
+                      <Check size={12} strokeWidth={2} />
+                    </span>
+                    <span>{line}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
 
-      {/* export cta */}
-      <section id="export" className="mx-auto max-w-[1200px] px-6 py-20">
-        <div className="paper-card flex flex-col items-start gap-6 p-10 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="font-serif-display text-4xl">export anywhere</h2>
-            <p className="mt-2 text-muted-foreground">.ttf . .otf . .woff . .woff2 . css embed</p>
+            {/* closing */}
+            <div className="mx-auto mt-14 max-w-3xl text-center">
+              <h3 className="font-serif-display text-3xl md:text-4xl">
+                now you can, with{" "}
+                <span className="font-hand text-4xl md:text-5xl">fontasy</span>
+                <Asterisk
+                  size={18}
+                  className="ml-1 inline text-[color:var(--blush)]"
+                  strokeWidth={1.5}
+                />
+              </h3>
+              <div className="mt-6 flex justify-center">
+                <Link
+                  to="/fonts"
+                  className="inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm text-background"
+                >
+                  open the studio <ArrowRight size={14} />
+                </Link>
+              </div>
+              <p className="mt-6 small-caps text-foreground/60">
+                made slowly . on paper . in your browser
+              </p>
+            </div>
           </div>
-          <Link to="/fonts" className="blob-btn inline-flex items-center gap-2 bg-foreground px-6 py-3 text-background">
-            open the studio <ArrowRight size={16} />
-          </Link>
-        </div>
-      </section>
-
-      <footer className="mx-auto max-w-[1200px] border-t border-dashed border-border px-6 py-10 text-sm text-muted-foreground">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="font-hand text-2xl text-foreground">fontasy</div>
-          <div>made slowly, on paper.</div>
-        </div>
-      </footer>
+        </section>
+      </div>
     </div>
+  );
+}
+
+/* ============== doodle helpers ============== */
+
+function CloudShape({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 600 300" className={className} preserveAspectRatio="none">
+      <path
+        d="M80 150 C 80 90, 150 60, 200 80 C 220 30, 320 30, 350 75 C 400 50, 480 70, 490 130 C 560 140, 560 220, 490 230 C 480 280, 380 285, 340 250 C 290 290, 200 285, 180 240 C 110 245, 60 210, 80 150 Z"
+        fill="currentColor"
+        stroke="oklch(0.32 0.012 60 / 0.35)"
+        strokeWidth="1.2"
+      />
+    </svg>
+  );
+}
+
+function Squiggle({ className }: { className?: string }) {
+  return (
+    <svg width="46" height="80" viewBox="0 0 46 80" className={className} fill="none">
+      <path
+        d="M23 4 C 38 18, 8 28, 23 42 C 38 56, 8 64, 23 76"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        className="text-foreground/70"
+      />
+    </svg>
+  );
+}
+
+function StampBadge() {
+  return (
+    <div className="relative grid h-16 w-16 place-items-center">
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
+        <defs>
+          <path id="stamp" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
+        </defs>
+        <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" strokeDasharray="2 3" className="text-foreground/60" />
+        <text fontSize="9" fill="currentColor" className="text-foreground/80">
+          <textPath href="#stamp" startOffset="0">handcrafted · in browser · since now ·</textPath>
+        </text>
+      </svg>
+      <Flower2 size={20} strokeWidth={1.4} />
+    </div>
+  );
+}
+
+function Crescent() {
+  return (
+    <svg width="60" height="36" viewBox="0 0 60 36" fill="none">
+      <path
+        d="M4 24 C 12 4, 48 4, 56 24"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        className="text-foreground/80"
+      />
+    </svg>
+  );
+}
+
+function WaveTop() {
+  return (
+    <svg
+      viewBox="0 0 1200 60"
+      preserveAspectRatio="none"
+      className="block h-10 w-full"
+      style={{ color: "color-mix(in oklch, var(--mint) 60%, var(--paper))" }}
+    >
+      <path
+        d="M0,40 C 100,10 200,60 300,30 C 400,0 500,50 600,30 C 700,10 800,60 900,30 C 1000,0 1100,50 1200,30 L 1200,60 L 0,60 Z"
+        fill="currentColor"
+      />
+    </svg>
   );
 }
