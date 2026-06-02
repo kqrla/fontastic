@@ -398,3 +398,64 @@ function Field({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
+
+// ============ vector helpers ============
+const SCALE = 1000 / CANVAS;
+
+// parse a saved glyph path (font-units, y-up, "M x y L x y ... Z" subpaths)
+// back into canvas-space node arrays.
+function parsePathToNodes(d: string): { x: number; y: number }[][] {
+  if (!d) return [];
+  const subs: { x: number; y: number }[][] = [];
+  let current: { x: number; y: number }[] = [];
+  const tokens = d.match(/[MLZ][^MLZ]*/gi) ?? [];
+  for (const t of tokens) {
+    const cmd = t[0].toUpperCase();
+    const nums = t.slice(1).trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    if (cmd === "M") {
+      if (current.length) subs.push(current);
+      current = [{ x: nums[0] / SCALE, y: CANVAS - nums[1] / SCALE }];
+    } else if (cmd === "L") {
+      for (let i = 0; i < nums.length; i += 2) {
+        current.push({ x: nums[i] / SCALE, y: CANVAS - nums[i + 1] / SCALE });
+      }
+    } else if (cmd === "Z") {
+      if (current.length) subs.push(current);
+      current = [];
+    }
+  }
+  if (current.length) subs.push(current);
+  return subs;
+}
+
+// nodes (canvas space) -> font-units path string for storage
+function nodesToPath(subs: { x: number; y: number }[][]): string {
+  const parts: string[] = [];
+  for (const sub of subs) {
+    if (sub.length < 2) continue;
+    const head = sub[0];
+    let d = `M ${(head.x * SCALE).toFixed(0)} ${((CANVAS - head.y) * SCALE).toFixed(0)}`;
+    for (let i = 1; i < sub.length; i++) {
+      const p = sub[i];
+      d += ` L ${(p.x * SCALE).toFixed(0)} ${((CANVAS - p.y) * SCALE).toFixed(0)}`;
+    }
+    d += " Z";
+    parts.push(d);
+  }
+  return parts.join(" ");
+}
+
+// nodes (canvas space) -> canvas-space path string for preview rendering
+function nodesToCanvasPath(subs: { x: number; y: number }[][]): string {
+  const parts: string[] = [];
+  for (const sub of subs) {
+    if (sub.length < 2) continue;
+    let d = `M ${sub[0].x.toFixed(1)} ${sub[0].y.toFixed(1)}`;
+    for (let i = 1; i < sub.length; i++) {
+      d += ` L ${sub[i].x.toFixed(1)} ${sub[i].y.toFixed(1)}`;
+    }
+    d += " Z";
+    parts.push(d);
+  }
+  return parts.join(" ");
+}
