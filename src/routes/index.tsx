@@ -275,22 +275,10 @@ function Doodle({
   return (
     <span
       className={className}
-      style={{ display: "inline-block", width: size, height: size }}
+      style={{ display: "inline-flex", width: size, height: size }}
     >
-      <span style={{ display: "block", width: size, height: size }}>
-        {/* clone with size */}
-        {/* @ts-expect-error -- pass through lucide */}
-        {(() => null)()}
-      </span>
-      <span className="block" style={{ marginTop: -size }}>
-        <span style={{ display: "inline-block" }}>
-          {/* render the original icon at chosen size */}
-        </span>
-      </span>
-      <span style={{ display: "block" }}>
-        <span style={{ display: "inline-flex" }}>
-          <span style={{ width: size, height: size }}>{children}</span>
-        </span>
+      <span style={{ display: "inline-flex", width: size, height: size }}>
+        {children}
       </span>
     </span>
   );
