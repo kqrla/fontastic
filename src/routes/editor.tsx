@@ -1,6 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState, useEffect } from "react";
-import { PenTool, Eraser, Undo2, Redo2, Save, Trash2, Download } from "lucide-react";
+import { useRef, useState, useEffect, useMemo } from "react";
+import {
+  PenTool,
+  Eraser,
+  Undo2,
+  Redo2,
+  Save,
+  Trash2,
+  Download,
+  Spline,
+  ImagePlus,
+  ImageOff,
+} from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { useFontStore } from "@/lib/font-store";
 import { downloadFont } from "@/lib/font-engine";
@@ -26,18 +37,31 @@ function EditorPage() {
   const ch = useFontStore((s) => s.activeGlyph);
   const updateGlyphPath = useFontStore((s) => s.updateGlyphPath);
 
+  const setGlyphImage = useFontStore((s) => s.setGlyphImage);
+
   const [strokes, setStrokes] = useState<{ x: number; y: number }[][]>([]);
   const [history, setHistory] = useState<{ x: number; y: number }[][][]>([]);
   const [redoStack, setRedoStack] = useState<{ x: number; y: number }[][][]>([]);
-  const [tool, setTool] = useState<"pen" | "erase">("pen");
+  const [tool, setTool] = useState<"pen" | "erase" | "vector">("pen");
+  // vector mode: subpaths of canvas-space nodes parsed from saved glyph path
+  const [nodes, setNodes] = useState<{ x: number; y: number }[][]>([]);
+  const [drag, setDrag] = useState<{ sub: number; idx: number } | null>(null);
   const drawing = useRef(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setStrokes([]);
     setHistory([]);
     setRedoStack([]);
   }, [ch, font.id]);
+
+  // when entering vector mode, parse saved glyph path back into nodes
+  useEffect(() => {
+    if (tool !== "vector") return;
+    const d = font.glyphs[ch]?.path ?? "";
+    setNodes(parsePathToNodes(d));
+  }, [tool, ch, font.id, font.glyphs]);
 
   const pointer = (e: React.PointerEvent) => {
     const rect = svgRef.current!.getBoundingClientRect();
@@ -48,6 +72,7 @@ function EditorPage() {
   };
 
   const onDown = (e: React.PointerEvent) => {
+    if (tool === "vector") return;
     drawing.current = true;
     setHistory((h) => [...h, strokes]);
     setRedoStack([]);
@@ -56,6 +81,16 @@ function EditorPage() {
     }
   };
   const onMove = (e: React.PointerEvent) => {
+    if (tool === "vector") {
+      if (!drag) return;
+      const p = pointer(e);
+      setNodes((subs) =>
+        subs.map((sub, i) =>
+          i !== drag.sub ? sub : sub.map((pt, j) => (j !== drag.idx ? pt : p)),
+        ),
+      );
+      return;
+    }
     if (!drawing.current) return;
     if (tool === "pen") {
       setStrokes((s) => {
@@ -71,7 +106,15 @@ function EditorPage() {
       );
     }
   };
-  const onUp = () => (drawing.current = false);
+  const onUp = () => {
+    drawing.current = false;
+    if (tool === "vector" && drag) {
+      // persist vector edits
+      const d = nodesToPath(nodes);
+      if (d) updateGlyphPath(font.id, ch, d);
+      setDrag(null);
+    }
+  };
 
   const undo = () => {
     if (history.length === 0) return;
@@ -108,6 +151,11 @@ function EditorPage() {
   };
 
   const save = () => {
+    if (tool === "vector") {
+      const d = nodesToPath(nodes);
+      if (d) updateGlyphPath(font.id, ch, d);
+      return;
+    }
     // convert canvas pixels to font units (1000 upm). flip y so baseline maps correctly.
     const scale = 1000 / CANVAS;
     const fontUnits: string[] = [];
@@ -141,6 +189,21 @@ function EditorPage() {
     updateGlyphPath(font.id, ch, combined);
   };
 
+  const onImportImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setGlyphImage(font.id, ch, String(reader.result));
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  const glyphImage = font.glyphs[ch]?.image ?? null;
+  const savedPathCanvas = useMemo(
+    () => nodesToCanvasPath(parsePathToNodes(font.glyphs[ch]?.path ?? "")),
+    [font.glyphs, ch],
+  );
+
   return (
     <AppShell
       title="glyph editor"
@@ -148,6 +211,27 @@ function EditorPage() {
       backTo="/glyphs"
       actions={
         <>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={onImportImage}
+          />
+          <button
+            onClick={() => fileRef.current?.click()}
+            className="paper-card inline-flex items-center gap-2 px-4 py-2 text-sm"
+          >
+            <ImagePlus size={14} /> import image
+          </button>
+          {glyphImage && (
+            <button
+              onClick={() => setGlyphImage(font.id, ch, null)}
+              className="paper-card inline-flex items-center gap-2 px-4 py-2 text-sm"
+            >
+              <ImageOff size={14} /> remove
+            </button>
+          )}
           <button onClick={save} className="paper-card inline-flex items-center gap-2 px-4 py-2 text-sm">
             <Save size={14} /> save glyph
           </button>
@@ -166,6 +250,7 @@ function EditorPage() {
           {[
             { id: "pen" as const, icon: PenTool, label: "pen" },
             { id: "erase" as const, icon: Eraser, label: "erase" },
+            { id: "vector" as const, icon: Spline, label: "vector" },
           ].map((t) => {
             const Icon = t.icon;
             const active = tool === t.id;
@@ -211,6 +296,17 @@ function EditorPage() {
               className="block h-full w-full touch-none"
               style={{ background: "var(--paper-deep)" }}
             >
+              {glyphImage && (
+                <image
+                  href={glyphImage}
+                  x={0}
+                  y={0}
+                  width={CANVAS}
+                  height={CANVAS}
+                  opacity={0.35}
+                  preserveAspectRatio="xMidYMid meet"
+                />
+              )}
               {/* guides */}
               <line x1="0" x2={CANVAS} y1={CAP_Y} y2={CAP_Y} stroke="var(--color-border)" strokeDasharray="4 6" />
               <line x1="0" x2={CANVAS} y1={(CAP_Y + BASELINE_Y) / 2} y2={(CAP_Y + BASELINE_Y) / 2} stroke="var(--color-border)" strokeDasharray="2 6" />
@@ -220,14 +316,44 @@ function EditorPage() {
               <text x="6" y={CAP_Y - 4} fontSize="10" fill="var(--pencil)" fontFamily="var(--font-hand)">cap</text>
               <text x="6" y={BASELINE_Y - 4} fontSize="10" fill="var(--pencil)" fontFamily="var(--font-hand)">baseline</text>
 
-              <path
-                d={strokesToPath()}
-                fill="none"
-                stroke="var(--ink)"
-                strokeWidth="28"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+              {tool === "vector" ? (
+                <>
+                  <path d={nodesToCanvasPath(nodes)} fill="var(--ink)" fillOpacity="0.85" />
+                  {nodes.map((sub, si) =>
+                    sub.map((pt, i) => (
+                      <circle
+                        key={`${si}-${i}`}
+                        cx={pt.x}
+                        cy={pt.y}
+                        r={6}
+                        fill="var(--paper)"
+                        stroke="var(--ink)"
+                        strokeWidth={1.5}
+                        className="cursor-grab"
+                        onPointerDown={(e) => {
+                          e.stopPropagation();
+                          (e.target as SVGCircleElement).setPointerCapture(e.pointerId);
+                          setDrag({ sub: si, idx: i });
+                        }}
+                      />
+                    )),
+                  )}
+                </>
+              ) : (
+                <>
+                  {savedPathCanvas && (
+                    <path d={savedPathCanvas} fill="var(--ink)" fillOpacity="0.18" />
+                  )}
+                  <path
+                    d={strokesToPath()}
+                    fill="none"
+                    stroke="var(--ink)"
+                    strokeWidth="28"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </>
+              )}
             </svg>
           </div>
         </div>
@@ -271,4 +397,65 @@ function Field({ label, value }: { label: string; value: string }) {
       <div className="mt-1 rounded-xl pencil-border-soft px-3 py-2 text-sm">{value}</div>
     </div>
   );
+}
+
+// ============ vector helpers ============
+const SCALE = 1000 / CANVAS;
+
+// parse a saved glyph path (font-units, y-up, "M x y L x y ... Z" subpaths)
+// back into canvas-space node arrays.
+function parsePathToNodes(d: string): { x: number; y: number }[][] {
+  if (!d) return [];
+  const subs: { x: number; y: number }[][] = [];
+  let current: { x: number; y: number }[] = [];
+  const tokens = d.match(/[MLZ][^MLZ]*/gi) ?? [];
+  for (const t of tokens) {
+    const cmd = t[0].toUpperCase();
+    const nums = t.slice(1).trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    if (cmd === "M") {
+      if (current.length) subs.push(current);
+      current = [{ x: nums[0] / SCALE, y: CANVAS - nums[1] / SCALE }];
+    } else if (cmd === "L") {
+      for (let i = 0; i < nums.length; i += 2) {
+        current.push({ x: nums[i] / SCALE, y: CANVAS - nums[i + 1] / SCALE });
+      }
+    } else if (cmd === "Z") {
+      if (current.length) subs.push(current);
+      current = [];
+    }
+  }
+  if (current.length) subs.push(current);
+  return subs;
+}
+
+// nodes (canvas space) -> font-units path string for storage
+function nodesToPath(subs: { x: number; y: number }[][]): string {
+  const parts: string[] = [];
+  for (const sub of subs) {
+    if (sub.length < 2) continue;
+    const head = sub[0];
+    let d = `M ${(head.x * SCALE).toFixed(0)} ${((CANVAS - head.y) * SCALE).toFixed(0)}`;
+    for (let i = 1; i < sub.length; i++) {
+      const p = sub[i];
+      d += ` L ${(p.x * SCALE).toFixed(0)} ${((CANVAS - p.y) * SCALE).toFixed(0)}`;
+    }
+    d += " Z";
+    parts.push(d);
+  }
+  return parts.join(" ");
+}
+
+// nodes (canvas space) -> canvas-space path string for preview rendering
+function nodesToCanvasPath(subs: { x: number; y: number }[][]): string {
+  const parts: string[] = [];
+  for (const sub of subs) {
+    if (sub.length < 2) continue;
+    let d = `M ${sub[0].x.toFixed(1)} ${sub[0].y.toFixed(1)}`;
+    for (let i = 1; i < sub.length; i++) {
+      d += ` L ${sub[i].x.toFixed(1)} ${sub[i].y.toFixed(1)}`;
+    }
+    d += " Z";
+    parts.push(d);
+  }
+  return parts.join(" ");
 }
