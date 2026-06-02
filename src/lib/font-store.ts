@@ -15,6 +15,8 @@ export interface GlyphData {
   // svg path commands in a 1000x1000 design box
   path: string | null;
   width: number;
+  // optional reference image (data url) for tracing in the editor
+  image?: string | null;
   notes?: string;
 }
 
@@ -113,6 +115,7 @@ interface FontStore {
   setActiveFont: (id: string) => void;
   setActiveGlyph: (ch: string) => void;
   updateGlyphPath: (fontId: string, ch: string, path: string) => void;
+  setGlyphImage: (fontId: string, ch: string, image: string | null) => void;
   createFont: (name: string, category: FontCategory) => string;
 }
 
@@ -133,6 +136,20 @@ export const useFontStore = create<FontStore>((set, get) => ({
               glyphs: {
                 ...f.glyphs,
                 [ch]: { ...f.glyphs[ch], path },
+              },
+            },
+      ),
+    })),
+  setGlyphImage: (fontId, ch, image) =>
+    set((s) => ({
+      fonts: s.fonts.map((f) =>
+        f.id !== fontId
+          ? f
+          : {
+              ...f,
+              glyphs: {
+                ...f.glyphs,
+                [ch]: { ...f.glyphs[ch], image },
               },
             },
       ),
