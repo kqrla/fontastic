@@ -253,27 +253,6 @@ function Landing() {
 
 /* ============== doodle helpers ============== */
 
-function Doodle({
-  children,
-  className,
-  size = 24,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  size?: number;
-}) {
-  return (
-    <span
-      className={className}
-      style={{ display: "inline-flex", width: size, height: size }}
-    >
-      <span style={{ display: "inline-flex", width: size, height: size }}>
-        {children}
-      </span>
-    </span>
-  );
-}
-
 function CloudShape({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 600 300" className={className} preserveAspectRatio="none">
