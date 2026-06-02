@@ -6,7 +6,6 @@ import {
   Check,
   Flower2,
   Sparkle,
-  Sparkles,
   Sun,
 } from "lucide-react";
 
