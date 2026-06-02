@@ -164,4 +164,8 @@
   }
 
   .lowercase-force { text-transform: lowercase; }
+
+  .vertical-rl { writing-mode: vertical-rl; }
+  .small-caps { text-transform: uppercase; letter-spacing: 0.18em; font-size: 11px; }
+  .pill-row { border-radius: 999px; padding: 14px 22px; border: 1px solid oklch(0.82 0.012 70); }
 }
