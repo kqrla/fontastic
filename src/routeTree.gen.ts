@@ -14,10 +14,12 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as LanguagesRouteImport } from './routes/languages'
 import { Route as KerningRouteImport } from './routes/kerning'
 import { Route as InspoRouteImport } from './routes/inspo'
+import { Route as ImprintRouteImport } from './routes/imprint'
 import { Route as GlyphsRouteImport } from './routes/glyphs'
 import { Route as FontsRouteImport } from './routes/fonts'
 import { Route as ExportRouteImport } from './routes/export'
 import { Route as EditorRouteImport } from './routes/editor'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
 
 const TemplatesRoute = TemplatesRouteImport.update({
@@ -45,6 +47,11 @@ const InspoRoute = InspoRouteImport.update({
   path: '/inspo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ImprintRoute = ImprintRouteImport.update({
+  id: '/imprint',
+  path: '/imprint',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GlyphsRoute = GlyphsRouteImport.update({
   id: '/glyphs',
   path: '/glyphs',
@@ -65,6 +72,11 @@ const EditorRoute = EditorRouteImport.update({
   path: '/editor',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -73,10 +85,12 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/editor': typeof EditorRoute
   '/export': typeof ExportRoute
   '/fonts': typeof FontsRoute
   '/glyphs': typeof GlyphsRoute
+  '/imprint': typeof ImprintRoute
   '/inspo': typeof InspoRoute
   '/kerning': typeof KerningRoute
   '/languages': typeof LanguagesRoute
@@ -85,10 +99,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/editor': typeof EditorRoute
   '/export': typeof ExportRoute
   '/fonts': typeof FontsRoute
   '/glyphs': typeof GlyphsRoute
+  '/imprint': typeof ImprintRoute
   '/inspo': typeof InspoRoute
   '/kerning': typeof KerningRoute
   '/languages': typeof LanguagesRoute
@@ -98,10 +114,12 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/editor': typeof EditorRoute
   '/export': typeof ExportRoute
   '/fonts': typeof FontsRoute
   '/glyphs': typeof GlyphsRoute
+  '/imprint': typeof ImprintRoute
   '/inspo': typeof InspoRoute
   '/kerning': typeof KerningRoute
   '/languages': typeof LanguagesRoute
@@ -112,10 +130,12 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/editor'
     | '/export'
     | '/fonts'
     | '/glyphs'
+    | '/imprint'
     | '/inspo'
     | '/kerning'
     | '/languages'
@@ -124,10 +144,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/editor'
     | '/export'
     | '/fonts'
     | '/glyphs'
+    | '/imprint'
     | '/inspo'
     | '/kerning'
     | '/languages'
@@ -136,10 +158,12 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/auth'
     | '/editor'
     | '/export'
     | '/fonts'
     | '/glyphs'
+    | '/imprint'
     | '/inspo'
     | '/kerning'
     | '/languages'
@@ -149,10 +173,12 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
   EditorRoute: typeof EditorRoute
   ExportRoute: typeof ExportRoute
   FontsRoute: typeof FontsRoute
   GlyphsRoute: typeof GlyphsRoute
+  ImprintRoute: typeof ImprintRoute
   InspoRoute: typeof InspoRoute
   KerningRoute: typeof KerningRoute
   LanguagesRoute: typeof LanguagesRoute
@@ -197,6 +223,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InspoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/imprint': {
+      id: '/imprint'
+      path: '/imprint'
+      fullPath: '/imprint'
+      preLoaderRoute: typeof ImprintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/glyphs': {
       id: '/glyphs'
       path: '/glyphs'
@@ -225,6 +258,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EditorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -237,10 +277,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
   EditorRoute: EditorRoute,
   ExportRoute: ExportRoute,
   FontsRoute: FontsRoute,
   GlyphsRoute: GlyphsRoute,
+  ImprintRoute: ImprintRoute,
   InspoRoute: InspoRoute,
   KerningRoute: KerningRoute,
   LanguagesRoute: LanguagesRoute,

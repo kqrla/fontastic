@@ -13,12 +13,14 @@ import {
   HelpCircle,
   X,
   Sparkles,
+  Wand2,
 } from "lucide-react";
 import { useSidebar } from "./sidebar-state";
 
 const main = [
   { to: "/fonts", label: "fonts", icon: Type },
   { to: "/glyphs", label: "glyphs", icon: Grid3x3 },
+  { to: "/imprint", label: "imprint", icon: Wand2 },
   { to: "/languages", label: "languages", icon: Languages },
   { to: "/templates", label: "templates", icon: FileText },
   { to: "/inspo", label: "inspo board", icon: Layout },
