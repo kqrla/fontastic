@@ -17,6 +17,7 @@ import { Route as InspoRouteImport } from './routes/inspo'
 import { Route as ImprintRouteImport } from './routes/imprint'
 import { Route as GlyphsRouteImport } from './routes/glyphs'
 import { Route as FontsRouteImport } from './routes/fonts'
+import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as ExportRouteImport } from './routes/export'
 import { Route as EditorRouteImport } from './routes/editor'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -63,6 +64,11 @@ const FontsRoute = FontsRouteImport.update({
   path: '/fonts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FeaturesRoute = FeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExportRoute = ExportRouteImport.update({
   id: '/export',
   path: '/export',
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/editor': typeof EditorRoute
   '/export': typeof ExportRoute
+  '/features': typeof FeaturesRoute
   '/fonts': typeof FontsRoute
   '/glyphs': typeof GlyphsRoute
   '/imprint': typeof ImprintRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/editor': typeof EditorRoute
   '/export': typeof ExportRoute
+  '/features': typeof FeaturesRoute
   '/fonts': typeof FontsRoute
   '/glyphs': typeof GlyphsRoute
   '/imprint': typeof ImprintRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/editor': typeof EditorRoute
   '/export': typeof ExportRoute
+  '/features': typeof FeaturesRoute
   '/fonts': typeof FontsRoute
   '/glyphs': typeof GlyphsRoute
   '/imprint': typeof ImprintRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/editor'
     | '/export'
+    | '/features'
     | '/fonts'
     | '/glyphs'
     | '/imprint'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/editor'
     | '/export'
+    | '/features'
     | '/fonts'
     | '/glyphs'
     | '/imprint'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/editor'
     | '/export'
+    | '/features'
     | '/fonts'
     | '/glyphs'
     | '/imprint'
@@ -189,6 +201,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   EditorRoute: typeof EditorRoute
   ExportRoute: typeof ExportRoute
+  FeaturesRoute: typeof FeaturesRoute
   FontsRoute: typeof FontsRoute
   GlyphsRoute: typeof GlyphsRoute
   ImprintRoute: typeof ImprintRoute
@@ -257,6 +270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FontsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/features': {
+      id: '/features'
+      path: '/features'
+      fullPath: '/features'
+      preLoaderRoute: typeof FeaturesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/export': {
       id: '/export'
       path: '/export'
@@ -301,6 +321,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   EditorRoute: EditorRoute,
   ExportRoute: ExportRoute,
+  FeaturesRoute: FeaturesRoute,
   FontsRoute: FontsRoute,
   GlyphsRoute: GlyphsRoute,
   ImprintRoute: ImprintRoute,
