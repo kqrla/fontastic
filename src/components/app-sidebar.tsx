@@ -14,10 +14,14 @@ import {
   X,
   Sparkles,
   Wand2,
+  LayoutDashboard,
+  Info,
+  Stars,
 } from "lucide-react";
 import { useSidebar } from "./sidebar-state";
 
 const main = [
+  { to: "/dashboard", label: "dashboard", icon: LayoutDashboard },
   { to: "/fonts", label: "fonts", icon: Type },
   { to: "/glyphs", label: "glyphs", icon: Grid3x3 },
   { to: "/imprint", label: "imprint", icon: Wand2 },
@@ -29,6 +33,8 @@ const main = [
 ] as const;
 
 const bottom = [
+  { to: "/about", label: "about", icon: Info },
+  { to: "/features", label: "features", icon: Stars },
   { to: "/settings", label: "account", icon: CircleUser },
   { to: "/settings", label: "pricing", icon: CreditCard },
   { to: "/settings", label: "faq", icon: HelpCircle },

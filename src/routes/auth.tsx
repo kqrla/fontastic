@@ -25,10 +25,10 @@ function AuthPage() {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
-      if (data.user) navigate({ to: "/fonts", replace: true });
+      if (data.user) navigate({ to: "/dashboard", replace: true });
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => {
-      if (s?.user) navigate({ to: "/fonts", replace: true });
+      if (s?.user) navigate({ to: "/dashboard", replace: true });
     });
     return () => subscription.unsubscribe();
   }, [navigate]);
