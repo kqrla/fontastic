@@ -3,6 +3,8 @@ import { Menu, ChevronLeft } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useSidebar } from "./sidebar-state";
 import { AppSidebar } from "./app-sidebar";
+import { ThemeToggle } from "./theme-toggle";
+import { UserNav } from "./user-nav";
 
 interface Props {
   title: string;
@@ -42,7 +44,11 @@ export function AppShell({ title, subtitle, actions, children, backTo }: Props) 
               {path === "/" ? "studio" : path.slice(1)}
             </span>
           </div>
-          <div className="ml-auto flex items-center gap-2">{actions}</div>
+          <div className="ml-auto flex items-center gap-2">
+            {actions}
+            <ThemeToggle />
+            <UserNav />
+          </div>
         </div>
       </header>
 
