@@ -132,6 +132,15 @@ function AuthPage() {
           >
             {mode === "signin" ? "no account yet? sign up" : "have an account? sign in"}
           </button>
+
+          <div className="mt-3 text-center">
+            <Link
+              to="/account/demo"
+              className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              just browsing? try the account demo →
+            </Link>
+          </div>
         </motion.div>
       </div>
     </div>
