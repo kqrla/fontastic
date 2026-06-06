@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Download, FileText, Globe } from "lucide-react";
+import { Download, FileText, Globe, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { useFontStore, completion } from "@/lib/font-store";
-import { downloadFont } from "@/lib/font-engine";
+import { downloadFont, type FontFormat } from "@/lib/font-engine";
 
 export const Route = createFileRoute("/export")({
   head: () => ({
@@ -17,6 +19,21 @@ export const Route = createFileRoute("/export")({
 function ExportPage() {
   const font = useFontStore((s) => s.fonts.find((f) => f.id === s.activeFontId)!);
   const c = completion(font);
+  const [busy, setBusy] = useState<FontFormat | null>(null);
+
+  const handleDownload = async (fmt: FontFormat) => {
+    if (busy) return;
+    setBusy(fmt);
+    try {
+      await downloadFont(font, fmt);
+      toast.success(`exported .${fmt}`);
+    } catch (e: any) {
+      console.error(e);
+      toast.error(e?.message ?? `could not export .${fmt}`);
+    } finally {
+      setBusy(null);
+    }
+  };
 
   return (
     <AppShell title="export" subtitle="ship your font into the world.">
@@ -34,8 +51,9 @@ function ExportPage() {
             {(["ttf", "otf", "woff", "woff2"] as const).map((fmt) => (
               <button
                 key={fmt}
-                onClick={() => downloadFont(font, fmt === "otf" ? "otf" : "ttf")}
-                className="paper-card flex items-center justify-between px-5 py-4 text-left transition hover:-translate-y-0.5"
+                onClick={() => handleDownload(fmt)}
+                disabled={busy !== null}
+                className="paper-card flex items-center justify-between px-5 py-4 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
               >
                 <div>
                   <div className="font-hand text-2xl">.{fmt}</div>
@@ -46,7 +64,7 @@ function ExportPage() {
                     {fmt === "woff2" && "tiny, modern web"}
                   </div>
                 </div>
-                <Download size={18} />
+                {busy === fmt ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
               </button>
             ))}
           </div>
