@@ -74,8 +74,11 @@ function ImprintPage() {
         .from("handwriting")
         .upload(path, file, { upsert: true, contentType: file.type });
       if (upErr) throw upErr;
-      const { data: pub } = supabase.storage.from("handwriting").getPublicUrl(path);
-      setImageUrl(pub.publicUrl);
+      const { data: signed, error: signErr } = await supabase.storage
+        .from("handwriting")
+        .createSignedUrl(path, 60 * 30);
+      if (signErr || !signed) throw signErr ?? new Error("could not sign sample url");
+      setImageUrl(signed.signedUrl);
 
       // visual progress stages
       setStage("preprocessing");
@@ -86,7 +89,7 @@ function ImprintPage() {
       await new Promise((r) => setTimeout(r, 400));
       setStage("generating");
 
-      const r = await analyze({ data: { imageUrl: pub.publicUrl } });
+      const r = await analyze({ data: { imageUrl: signed.signedUrl } });
       setResult(r);
       setStage("done");
     } catch (err: any) {
