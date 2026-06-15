@@ -24,6 +24,9 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ImprintIndexRouteImport } from './routes/imprint.index'
+import { Route as ImprintFeaturesRouteImport } from './routes/imprint.features'
+import { Route as ImprintAboutRouteImport } from './routes/imprint.about'
 import { Route as AccountDemoRouteImport } from './routes/account.demo'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 
@@ -101,6 +104,21 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ImprintIndexRoute = ImprintIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ImprintRoute,
+} as any)
+const ImprintFeaturesRoute = ImprintFeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
+  getParentRoute: () => ImprintRoute,
+} as any)
+const ImprintAboutRoute = ImprintAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => ImprintRoute,
+} as any)
 const AccountDemoRoute = AccountDemoRouteImport.update({
   id: '/account/demo',
   path: '/account/demo',
@@ -121,7 +139,7 @@ export interface FileRoutesByFullPath {
   '/features': typeof FeaturesRoute
   '/fonts': typeof FontsRoute
   '/glyphs': typeof GlyphsRoute
-  '/imprint': typeof ImprintRoute
+  '/imprint': typeof ImprintRouteWithChildren
   '/inspo': typeof InspoRoute
   '/kerning': typeof KerningRoute
   '/languages': typeof LanguagesRoute
@@ -129,6 +147,9 @@ export interface FileRoutesByFullPath {
   '/templates': typeof TemplatesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/account/demo': typeof AccountDemoRoute
+  '/imprint/about': typeof ImprintAboutRoute
+  '/imprint/features': typeof ImprintFeaturesRoute
+  '/imprint/': typeof ImprintIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -139,7 +160,6 @@ export interface FileRoutesByTo {
   '/features': typeof FeaturesRoute
   '/fonts': typeof FontsRoute
   '/glyphs': typeof GlyphsRoute
-  '/imprint': typeof ImprintRoute
   '/inspo': typeof InspoRoute
   '/kerning': typeof KerningRoute
   '/languages': typeof LanguagesRoute
@@ -147,6 +167,9 @@ export interface FileRoutesByTo {
   '/templates': typeof TemplatesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/account/demo': typeof AccountDemoRoute
+  '/imprint/about': typeof ImprintAboutRoute
+  '/imprint/features': typeof ImprintFeaturesRoute
+  '/imprint': typeof ImprintIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -159,7 +182,7 @@ export interface FileRoutesById {
   '/features': typeof FeaturesRoute
   '/fonts': typeof FontsRoute
   '/glyphs': typeof GlyphsRoute
-  '/imprint': typeof ImprintRoute
+  '/imprint': typeof ImprintRouteWithChildren
   '/inspo': typeof InspoRoute
   '/kerning': typeof KerningRoute
   '/languages': typeof LanguagesRoute
@@ -167,6 +190,9 @@ export interface FileRoutesById {
   '/templates': typeof TemplatesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/account/demo': typeof AccountDemoRoute
+  '/imprint/about': typeof ImprintAboutRoute
+  '/imprint/features': typeof ImprintFeaturesRoute
+  '/imprint/': typeof ImprintIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -187,6 +213,9 @@ export interface FileRouteTypes {
     | '/templates'
     | '/dashboard'
     | '/account/demo'
+    | '/imprint/about'
+    | '/imprint/features'
+    | '/imprint/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -197,7 +226,6 @@ export interface FileRouteTypes {
     | '/features'
     | '/fonts'
     | '/glyphs'
-    | '/imprint'
     | '/inspo'
     | '/kerning'
     | '/languages'
@@ -205,6 +233,9 @@ export interface FileRouteTypes {
     | '/templates'
     | '/dashboard'
     | '/account/demo'
+    | '/imprint/about'
+    | '/imprint/features'
+    | '/imprint'
   id:
     | '__root__'
     | '/'
@@ -224,6 +255,9 @@ export interface FileRouteTypes {
     | '/templates'
     | '/_authenticated/dashboard'
     | '/account/demo'
+    | '/imprint/about'
+    | '/imprint/features'
+    | '/imprint/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -236,7 +270,7 @@ export interface RootRouteChildren {
   FeaturesRoute: typeof FeaturesRoute
   FontsRoute: typeof FontsRoute
   GlyphsRoute: typeof GlyphsRoute
-  ImprintRoute: typeof ImprintRoute
+  ImprintRoute: typeof ImprintRouteWithChildren
   InspoRoute: typeof InspoRoute
   KerningRoute: typeof KerningRoute
   LanguagesRoute: typeof LanguagesRoute
@@ -352,6 +386,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/imprint/': {
+      id: '/imprint/'
+      path: '/'
+      fullPath: '/imprint/'
+      preLoaderRoute: typeof ImprintIndexRouteImport
+      parentRoute: typeof ImprintRoute
+    }
+    '/imprint/features': {
+      id: '/imprint/features'
+      path: '/features'
+      fullPath: '/imprint/features'
+      preLoaderRoute: typeof ImprintFeaturesRouteImport
+      parentRoute: typeof ImprintRoute
+    }
+    '/imprint/about': {
+      id: '/imprint/about'
+      path: '/about'
+      fullPath: '/imprint/about'
+      preLoaderRoute: typeof ImprintAboutRouteImport
+      parentRoute: typeof ImprintRoute
+    }
     '/account/demo': {
       id: '/account/demo'
       path: '/account/demo'
@@ -381,6 +436,21 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
 )
 
+interface ImprintRouteChildren {
+  ImprintAboutRoute: typeof ImprintAboutRoute
+  ImprintFeaturesRoute: typeof ImprintFeaturesRoute
+  ImprintIndexRoute: typeof ImprintIndexRoute
+}
+
+const ImprintRouteChildren: ImprintRouteChildren = {
+  ImprintAboutRoute: ImprintAboutRoute,
+  ImprintFeaturesRoute: ImprintFeaturesRoute,
+  ImprintIndexRoute: ImprintIndexRoute,
+}
+
+const ImprintRouteWithChildren =
+  ImprintRoute._addFileChildren(ImprintRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
@@ -391,7 +461,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeaturesRoute: FeaturesRoute,
   FontsRoute: FontsRoute,
   GlyphsRoute: GlyphsRoute,
-  ImprintRoute: ImprintRoute,
+  ImprintRoute: ImprintRouteWithChildren,
   InspoRoute: InspoRoute,
   KerningRoute: KerningRoute,
   LanguagesRoute: LanguagesRoute,
