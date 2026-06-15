@@ -42,15 +42,24 @@ export const analyzeHandwriting = createServerFn({ method: "POST" })
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("LOVABLE_API_KEY missing");
 
-    const system = `You are a handwriting analysis engine for a font extraction tool.
-Analyze the handwriting sample and return STRICT JSON of the form:
+    const system = `You are a lettering analysis engine for a font extraction tool.
+The input image may contain ANY kind of lettering: handwriting, a printed
+book page, a logo, a screenshot of a typeface, a sign, a poster, graffiti,
+calligraphy, hand-drawn type, or a partial alphabet. Your job is to read the
+visible glyphs, infer the underlying style (proportions, slant, weight,
+contrast, terminals, spacing, mood) and report which characters are present,
+which can be reconstructed from the visible style, and which are missing.
+Return STRICT JSON of the form:
 {
   "summary": string,
   "style": { "slant": string, "weight": string, "roundness": string, "spacing": string, "mood": string },
   "glyphsFound": number,
   "characters": [ { "char": "A", "status": "extracted"|"generated"|"missing", "samples": number, "confidence": number, "note": string } ]
 }
-Include every uppercase A-Z, lowercase a-z, and 0-9. For characters not visible in the sample but inferrable from related strokes, mark status "generated". For characters with no usable basis, mark "missing".`;
+Include every uppercase A-Z, lowercase a-z, and 0-9. Mark "extracted" when
+the glyph is clearly visible in the source, "generated" when it can be
+confidently reconstructed from the style of the visible glyphs, and
+"missing" when there is no reliable basis to infer it.`;
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -65,7 +74,7 @@ Include every uppercase A-Z, lowercase a-z, and 0-9. For characters not visible 
           {
             role: "user",
             content: [
-              { type: "text", text: "Analyze this handwriting sample and return the JSON." },
+              { type: "text", text: "Analyze the lettering, typography, or handwriting in this image and return the JSON. Treat any visible text style as the target font to complete." },
               { type: "image_url", image_url: { url: data.imageUrl } },
             ],
           },
