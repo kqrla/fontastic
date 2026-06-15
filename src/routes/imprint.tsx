@@ -20,11 +20,11 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/imprint")({
   head: () => ({
     meta: [
-      { title: "imprint - extract a font from your handwriting" },
+      { title: "imprint - extract a font from any lettering" },
       {
         name: "description",
         content:
-          "upload a notebook page or screenshot and let fontasy extract glyphs, identify characters, and reconstruct a complete font.",
+          "upload handwriting, a screenshot, a logo, a poster, or any lettering sample. fontasy reads the style, extracts visible glyphs, and reconstructs the missing letters into a complete font.",
       },
     ],
   }),
@@ -102,7 +102,7 @@ function ImprintPage() {
   return (
     <AppShell
       title="imprint"
-      subtitle="upload handwriting, extract a font"
+      subtitle="upload any lettering, extract a font"
       actions={
         result ? (
           <button onClick={reset} className="paper-card px-4 py-2 text-sm">
@@ -170,10 +170,11 @@ function UploadView({ onPick, onDrop }: { onPick: () => void; onDrop: (f: File) 
         <div className="grid h-16 w-16 place-items-center rounded-full border border-dashed border-foreground/40">
           <UploadCloud size={26} strokeWidth={1.4} />
         </div>
-        <h2 className="mt-5 font-serif-display text-3xl">drop handwriting here</h2>
+        <h2 className="mt-5 font-serif-display text-3xl">drop any lettering here</h2>
         <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-          a notebook photo, ipad note, lecture notes, a letter. we will hunt down the
-          letters and start filling a font.
+          handwriting, a screenshot, a logo, a poster, a book page, a sign. anything
+          with letters. we read the style, pull every glyph we can see, and fill in
+          the rest.
         </p>
         <button className="mt-6 rounded-full bg-foreground px-5 py-2 text-sm text-background">
           browse files
@@ -188,15 +189,15 @@ function UploadView({ onPick, onDrop }: { onPick: () => void; onDrop: (f: File) 
         </h3>
         <ol className="mt-5 space-y-3 text-sm">
           {[
-            ["upload", "drop a page of handwriting"],
-            ["preprocess", "deskew, denoise, isolate ink"],
+            ["upload", "drop any image with lettering"],
+            ["preprocess", "deskew, denoise, isolate the letterforms"],
             ["extract", "find every glyph candidate"],
             ["recognize", "identify each character"],
             ["cluster", "group every 'a' with every other 'a'"],
             ["inventory", "build a character map"],
-            ["dna", "learn slant, weight, loop, spacing"],
+            ["dna", "learn slant, weight, contrast, spacing, mood"],
             ["reconstruct", "generate the missing letters"],
-            ["preview", "type with your own handwriting"],
+            ["preview", "type in the recovered style"],
             ["export", "ship .ttf .otf .woff .woff2"],
           ].map(([k, v], i) => (
             <li key={k} className="flex items-start gap-3">
@@ -228,8 +229,8 @@ function ProcessingView({ stage, imageUrl }: { stage: Stage; imageUrl: string | 
         )}
       </div>
       <div className="paper-card p-7">
-        <span className="small-caps text-foreground/70">analyzing handwriting</span>
-        <h3 className="mt-1 font-serif-display text-2xl">uncovering letters</h3>
+        <span className="small-caps text-foreground/70">analyzing lettering</span>
+        <h3 className="mt-1 font-serif-display text-2xl">reading the style</h3>
         <ul className="mt-6 space-y-3 text-sm">
           {STAGES.map((s) => {
             const done = stage !== s.id && reached(s.id);
