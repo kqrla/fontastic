@@ -203,8 +203,8 @@ function Landing() {
           </h3>
           <p className="mt-3 text-muted-foreground">made slowly . on paper . in your browser</p>
           <div className="mt-6 flex justify-center gap-3">
-            <Link to="/auth" className="blob-btn inline-flex items-center gap-2 bg-foreground px-6 py-3 text-sm text-background">
-              create your sketchbook <ArrowRight size={14} />
+            <Link to="/fonts" className="blob-btn inline-flex items-center gap-2 bg-foreground px-6 py-3 text-sm text-background">
+              start a font, no account <ArrowRight size={14} />
             </Link>
             <Link to="/fonts" className="blob-btn inline-flex items-center gap-2 border border-foreground/40 bg-background px-6 py-3 text-sm">
               browse the studio

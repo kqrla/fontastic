@@ -1,8 +1,0 @@
-brotli==1.2.0
-fastapi==0.168.0
-fonttools==4.69.1
-numpy==2.5.5
-pillow==13.0.0
-python-multipart==0.0.34
-scipy==1.18.1
-uvicorn[standard]==0.56.0

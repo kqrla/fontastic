@@ -1,61 +1,46 @@
-# fontbridge — development stack
+# fontasy studio — development stack
 #
-# Backend-only service for this branch: the API listens on 8000 (host) and the
-# preview panel stays on its loading screen on purpose, because there is no
-# user-facing page in this project. Open the API docs at
-# https://8000-$BASE44_PUBLIC_HOST_SUFFIX/docs instead.
-#
-# Source is bind-mounted and the server runs with --reload, so edits show up
-# without a rebuild. Dependencies are installed into a named volume on start
-# and re-installed whenever requirements.txt changes.
+# Frontend only: the TanStack Start studio (src/) runs on vite dev and listens on
+# host port 3000. Source is bind-mounted and node_modules lives in a named volume,
+# so edits hot-reload and dependencies survive restarts.
 
-name: fontbridge
+name: fontasy
 
 services:
-  api:
-    image: python:3.12-slim
+  web:
+    image: oven/bun:1
     working_dir: /app
     command:
       - sh
       - -ec
       - |
-        if [ ! -f /opt/py/.stamp ] || [ /app/requirements.txt -nt /opt/py/.stamp ]; then
-          pip install --disable-pip-version-check --no-cache-dir -q --target /opt/py -r /app/requirements.txt
-          touch /opt/py/.stamp
+        if [ ! -f node_modules/.stamp ] || [ bun.lock -nt node_modules/.stamp ]; then
+          bun install --frozen-lockfile
+          touch node_modules/.stamp
         fi
-        exec python -m uvicorn fontbridge.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/fontbridge
+        exec bunx vite dev --host 0.0.0.0 --port 3000 --strictPort
     environment:
-      - PYTHONPATH=/opt/py:/app
-      - PATH=/opt/py/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin
-      - PYTHONUNBUFFERED=1
-      - FONTBRIDGE_DATA_DIR=/data
-      - FONTBRIDGE_CORS_ORIGINS=*
       - BASE44_PREVIEW_MODE
+      - __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS
     env_file:
       - /run/base44/app.env
     volumes:
-      - ${BASE44_PROJECT_ROOT}/backend:/app
-      - fontbridge_py:/opt/py
-      - fontbridge_data:/data
+      - ${BASE44_PROJECT_ROOT}:/app
+      - fontasy_node_modules:/app/node_modules
     ports:
-      - "8000:8000"
+      - "3000:3000"
     restart: on-failure
     healthcheck:
       test:
         - CMD
-        - python
-        - -c
+        - bun
+        - -e
         - |
-          import sys, urllib.request
-          try:
-              sys.exit(0 if urllib.request.urlopen("http://127.0.0.1:8000/health", timeout=3).status == 200 else 1)
-          except Exception:
-              sys.exit(1)
+          fetch("http://127.0.0.1:3000/").then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))
       interval: 15s
       timeout: 5s
       retries: 5
-      start_period: 45s
+      start_period: 90s
 
 volumes:
-  fontbridge_py:
-  fontbridge_data:
+  fontasy_node_modules:

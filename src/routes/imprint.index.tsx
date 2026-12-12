@@ -13,7 +13,8 @@ import {
   Layers,
 } from "lucide-react";
 import { analyzeHandwriting } from "@/lib/imprint.functions";
-import { supabase } from "@/integrations/supabase/client";
+import { fileToDataUrl } from "@/lib/image";
+import { ImprintByokPanel, readByok } from "@/components/imprint-byok";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/imprint/")({
@@ -67,17 +68,9 @@ function ImprintStudioPage() {
     reset();
     setStage("uploading");
     try {
-      const ext = file.name.split(".").pop() ?? "png";
-      const path = `samples/${crypto.randomUUID()}.${ext}`;
-      const { error: upErr } = await supabase.storage
-        .from("handwriting")
-        .upload(path, file, { upsert: true, contentType: file.type });
-      if (upErr) throw upErr;
-      const { data: signed, error: signErr } = await supabase.storage
-        .from("handwriting")
-        .createSignedUrl(path, 60 * 30);
-      if (signErr || !signed) throw signErr ?? new Error("could not sign sample url");
-      setImageUrl(signed.signedUrl);
+      // no account and no upload bucket needed: the sample travels inline
+      const dataUrl = await fileToDataUrl(file);
+      setImageUrl(dataUrl);
 
       setStage("preprocessing");
       await new Promise((r) => setTimeout(r, 500));
@@ -87,7 +80,7 @@ function ImprintStudioPage() {
       await new Promise((r) => setTimeout(r, 400));
       setStage("generating");
 
-      const r = await analyze({ data: { imageUrl: signed.signedUrl } });
+      const r = await analyze({ data: { imageUrl: dataUrl, byok: readByok() } });
       setResult(r);
       setStage("done");
     } catch (err: any) {
@@ -99,6 +92,7 @@ function ImprintStudioPage() {
 
   return (
     <div className="mx-auto max-w-[1300px]">
+      <ImprintByokPanel />
       {stage === "idle" && (
         <UploadView onPick={() => fileRef.current?.click()} onDrop={onFile} />
       )}
