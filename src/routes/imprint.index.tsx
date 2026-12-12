@@ -73,7 +73,10 @@ function ImprintStudioPage() {
     setStage("uploading");
     try {
       const ext = file.name.split(".").pop() ?? "png";
-      const path = `samples/${crypto.randomUUID()}.${ext}`;
+      // files live under the uploader's own folder so storage rules keep each person to their samples
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) throw new Error("sign in to analyze a sample");
+      const path = `${userData.user.id}/${crypto.randomUUID()}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from("handwriting")
         .upload(path, file, { upsert: true, contentType: file.type });
