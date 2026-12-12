@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Download, Grid3x3, Languages, Layers, PenTool, Shapes, Wand2, Asterisk, ArrowUpRight } from "lucide-react";
+import { ArrowRight, Download, Grid3x3, Languages, Layers, PenTool, Shapes, Wand2, Asterisk, SlidersHorizontal, ArrowUpRight } from "lucide-react";
 import { DocumentShell } from "@/components/layout/document-shell";
 import { Button } from "@/components/ui/button";
-import heroArtwork from "@/assets/hero-doodles.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -24,6 +23,7 @@ const studioFeatures = [
   { icon: Languages, title: "multilingual", description: "make room for scripts, accents, and letters beyond the basic latin alphabet.", to: "/languages" },
   { icon: Download, title: "export anywhere", description: "take your work with you as .ttf, .otf, .woff, or .woff2.", to: "/export" },
   { icon: Shapes, title: "dingbat / webding / wingding", description: "design pictograms, ornamental marks, and webding- or wingding-style symbol collections.", to: "/glyphs" },
+  { icon: SlidersHorizontal, title: "variable fonts", description: "blend weight, width, and slant along smooth axes in a single font file.", to: "/export" },
   { icon: Asterisk, title: "unicode symbols", description: "give arrows, mathematical marks, currency, and other symbols their own unicode character.", to: "/glyphs" },
 ] as const;
 
@@ -33,7 +33,7 @@ function Landing() {
       <div className="grid grid-cols-2 border-b border-primary/40 sm:grid-cols-4">
         {[{ label: "document", value: "the studio" }, { label: "type", value: "font creation" }, { label: "medium", value: "your browser" }, { label: "pace", value: "one letter at a time" }].map((field) => <div key={field.label} className="border-r border-primary/40 px-5 py-3 last:border-r-0"><div className="document-label">{field.label}</div><div className="mt-1 text-xs">{field.value}</div></div>)}
       </div>
-      <section className="landing-cover" style={{ backgroundImage: `url(${heroArtwork})` }}>
+      <section className="landing-cover">
         <div className="landing-cover-wash" />
         <div className="relative px-5 py-10 sm:px-10 sm:py-12">
           <p className="document-label text-primary">a personal type foundry</p>

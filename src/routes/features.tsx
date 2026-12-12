@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Pencil, Upload, Type, Download, Layers, Languages,
-  Grid3x3, Sparkles, BookOpen, ArrowRight, Shapes, Asterisk,
+  Grid3x3, Sparkles, BookOpen, ArrowRight, Shapes, Asterisk, SlidersHorizontal,
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -74,6 +74,12 @@ const pillars = [
     title: "dingbat / webding / wingding",
     body: "make pictograms, ornaments, and webding- or wingding-style collections part of your typeface. create your own symbol artwork rather than copying proprietary font designs.",
     chips: ["dingbats", "webding", "wingding"],
+  },
+  {
+    icon: SlidersHorizontal, marker: "marker-peach",
+    title: "variable fonts",
+    body: "build masters that share one skeleton, then ship a single variable file with weight, width, and slant axes.",
+    chips: ["wght", "wdth", "slnt"],
   },
   {
     icon: Asterisk, marker: "marker-lavender",

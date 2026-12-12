@@ -28,6 +28,7 @@ export function DocumentShell({ children, actions }: { children: ReactNode; acti
       <div className="document-spine" aria-hidden="true">fontasy / a personal type foundry / draw, collect, grow</div>
       <header className="document-header">
         <div className="flex min-h-16 items-stretch border-b border-primary/50">
+          <Button variant="ghost" size="icon" onClick={toggleSidebar} aria-label="open menu" title="open menu" className="m-2 self-center"><Menu size={18} /></Button>
           <Link to="/" className="flex items-center border-r border-primary/50 px-5 font-serif text-3xl text-primary">fontasy</Link>
           <div className="hidden flex-1 flex-col justify-center px-5 sm:flex">
             <span className="document-label">type</span>
@@ -40,7 +41,6 @@ export function DocumentShell({ children, actions }: { children: ReactNode; acti
           <div className="ml-auto flex items-center gap-1 border-l border-primary/50 px-2 sm:px-4">
             <ThemeToggle />
             <UserNav />
-            <Button variant="ghost" size="icon" onClick={toggleSidebar} aria-label="open menu" title="open menu"><Menu size={18} /></Button>
           </div>
         </div>
         <nav aria-label="primary navigation" className="flex flex-wrap gap-x-6 gap-y-2 px-5 py-3">

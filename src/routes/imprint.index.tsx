@@ -15,6 +15,8 @@ import {
 import { analyzeHandwriting } from "@/lib/imprint.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { KeyRound } from "lucide-react";
+import { ByokDialog, loadByokSettings, type ByokSettings } from "@/components/imprint/byok-dialog";
 
 export const Route = createFileRoute("/imprint/")({
   head: () => ({
@@ -60,6 +62,8 @@ function ImprintStudioPage() {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [result, setResult] = useState<Awaited<ReturnType<typeof analyze>> | null>(null);
   const [selected, setSelected] = useState<CharEntry | null>(null);
+  const [byokOpen, setByokOpen] = useState(false);
+  const [byok, setByok] = useState<ByokSettings | null>(() => loadByokSettings());
 
   const reset = () => {
     setStage("idle");
@@ -95,7 +99,7 @@ function ImprintStudioPage() {
       await new Promise((r) => setTimeout(r, 400));
       setStage("generating");
 
-      const r = await analyze({ data: { imageUrl: signed.signedUrl } });
+      const r = await analyze({ data: { imageUrl: signed.signedUrl, ...(byok ? { byok } : {}) } });
       setResult(r);
       setStage("done");
     } catch (err: any) {
@@ -107,6 +111,12 @@ function ImprintStudioPage() {
 
   return (
     <div className="mx-auto max-w-[1300px]">
+      <div className="mb-4 flex justify-end">
+        <button type="button" onClick={() => setByokOpen(true)} className="inline-flex items-center gap-2 rounded-full border border-primary/50 px-4 py-1.5 text-xs text-primary">
+          <KeyRound size={14} /> {byok ? `using your ${byok.provider} key` : "use your own vision model"}
+        </button>
+      </div>
+      <ByokDialog open={byokOpen} onOpenChange={setByokOpen} current={byok} onSave={setByok} />
       {stage === "idle" && (
         <UploadView onPick={() => fileRef.current?.click()} onDrop={onFile} />
       )}

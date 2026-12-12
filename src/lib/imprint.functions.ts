@@ -1,4 +1,24 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+// people can bring their own vision model key. every provider listed speaks the
+// openai-compatible chat format, so one request shape covers all of them.
+const BYOK_ENDPOINTS = {
+  openai: "https://api.openai.com/v1/chat/completions",
+  gemini: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+  openrouter: "https://openrouter.ai/api/v1/chat/completions",
+} as const;
+
+const analyzeInputSchema = z.object({
+  imageUrl: z.string().url().max(4000),
+  byok: z
+    .object({
+      provider: z.enum(["openai", "gemini", "openrouter"]),
+      apiKey: z.string().min(8).max(400),
+      model: z.string().min(1).max(120),
+    })
+    .optional(),
+});
 
 type CharStatus = "extracted" | "generated" | "missing";
 interface CharEntry {
@@ -37,10 +57,14 @@ function fallbackResult(reason: string): AnalysisResult {
 }
 
 export const analyzeHandwriting = createServerFn({ method: "POST" })
-  .inputValidator((data: { imageUrl: string }) => data)
+  .inputValidator((data) => analyzeInputSchema.parse(data))
   .handler(async ({ data }): Promise<AnalysisResult> => {
-    const key = process.env.LOVABLE_API_KEY;
-    if (!key) throw new Error("LOVABLE_API_KEY missing");
+    // the person's own key is used only for this request and never stored on the server
+    const byok = data.byok;
+    const key = byok ? byok.apiKey : process.env.LOVABLE_API_KEY;
+    if (!key) throw new Error("vision model is not configured");
+    const endpoint = byok ? BYOK_ENDPOINTS[byok.provider] : "https://ai.gateway.lovable.dev/v1/chat/completions";
+    const model = byok ? byok.model : "google/gemini-3.8-flash";
 
     const system = `You are a lettering analysis engine for a font extraction tool.
 The input image may contain ANY kind of lettering: handwriting, a printed
@@ -61,14 +85,14 @@ the glyph is clearly visible in the source, "generated" when it can be
 confidently reconstructed from the style of the visible glyphs, and
 "missing" when there is no reliable basis to infer it.`;
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model,
         messages: [
           { role: "system", content: system },
           {
@@ -85,9 +109,11 @@ confidently reconstructed from the style of the visible glyphs, and
 
     if (!res.ok) {
       const text = await res.text();
-      if (res.status === 429) throw new Error("Rate limited, please try again in a moment.");
-      if (res.status === 402) throw new Error("AI credits exhausted. Add credits in your workspace.");
-      throw new Error(`AI gateway error ${res.status}: ${text.slice(0, 200)}`);
+      console.error("vision model error", res.status, text.slice(0, 300));
+      if (byok && (res.status === 401 || res.status === 403)) throw new Error("your api key was rejected by the provider.");
+      if (res.status === 429) throw new Error("rate limited, please try again in a moment.");
+      if (res.status === 402) throw new Error("ai credits exhausted. add credits or use your own key.");
+      throw new Error(byok ? "your vision model could not read this image." : "the vision model could not read this image.");
     }
 
     const payload = await res.json();
