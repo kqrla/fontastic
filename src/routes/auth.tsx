@@ -11,6 +11,11 @@ export const Route = createFileRoute("/auth")({
     meta: [
       { title: "sign in - fontasy" },
       { name: "description", content: "sign in to your sketchbook studio." },
+    
+      { property: "og:title", content: "sign in - fontasy" },
+      { property: "og:description", content: "sign in to your sketchbook studio." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AuthPage,

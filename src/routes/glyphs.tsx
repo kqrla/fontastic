@@ -9,6 +9,11 @@ export const Route = createFileRoute("/glyphs")({
     meta: [
       { title: "glyphs - fontasy" },
       { name: "description", content: "organise glyphs like a sticker collection." },
+    
+      { property: "og:title", content: "glyphs - fontasy" },
+      { property: "og:description", content: "organise glyphs like a sticker collection." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: GlyphsPage,

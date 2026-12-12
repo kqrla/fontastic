@@ -1,5 +1,15 @@
 # features
 
+## document layout
+- compact metadata header, visible page links, and full studio menu
+- numbered, ruled sections inspired by prixie's document layout
+- shared structure across the landing page and studio, retaining fontasy's typography and pastel accents
+
+## symbol font coverage
+- everything we need includes dingbat, webding-style, and wingding-style symbol collections
+- unicode symbols cover arrows, mathematical marks, currency, and other character mappings
+- these feature descriptions do not bundle proprietary webdings or wingdings fonts
+
 ## fonts library
 - bento-card library of every font project
 - categories (handwritten, serif, sans, calligraphy, display, dingbat, experimental)

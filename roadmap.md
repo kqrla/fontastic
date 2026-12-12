@@ -1,21 +1,17 @@
 # roadmap
 
-## short term (next)
-- bezier node editing on top of the freehand pen
-- proper contextual alternates rule builder ui
-- save projects to lovable cloud (currently in-memory)
-- printable practice sheet pdf generator
-- woff / woff2 real export (currently re-uses ttf buffer)
+## current request
+- [x] refresh the landing and shared page layout using prixie's document structure
+- [x] add dingbat, webding, wingding, and unicode symbol coverage to everything we need
+- [x] verify navigation, theme, and mobile layouts
+
+## short term
+- save font projects to lovable cloud
+- complete contextual alternates and printable practice sheets
 
 ## mid term
-- ipad pencil pressure capture
-- auto-trace from uploaded handwriting sheets
-- kerning auto-suggestions based on pair detection
-- font preview install on the device for testing
+- ipad pencil pressure and kerning suggestions
 - collaborative inspo boards
 
 ## long term
-- script pack marketplace (community latin extensions, devanagari packs, etc)
-- variable font axes (weight, slant, optical size)
-- ai-assisted glyph completion from a partial alphabet
-- in-browser font playground that exports a full mini-site brand kit
+- community script packs and variable font axes

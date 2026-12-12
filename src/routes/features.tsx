@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Pencil, Upload, Type, Download, Layers, Languages,
-  Grid3x3, Sparkles, BookOpen, ArrowRight,
+  Grid3x3, Sparkles, BookOpen, ArrowRight, Shapes, Asterisk,
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/features")({
   head: () => ({
@@ -12,6 +13,8 @@ export const Route = createFileRoute("/features")({
       { name: "description", content: "draw glyphs, import handwriting, edit vectors, export .ttf/.otf, manage families and languages." },
       { property: "og:title", content: "everything inside fontasy" },
       { property: "og:description", content: "the full toolkit for making a font, in one cozy tab." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: FeaturesPage,
@@ -27,8 +30,8 @@ const pillars = [
   {
     icon: Upload, marker: "marker-peach",
     title: "imprint",
-    body: "snap a photo of your handwriting. our AI extracts each character, traces vectors, and drops them into the editor.",
-    chips: ["AI vision", "vectorize", "auto-fill"],
+    body: "bring lettering from a page, sign, logo, or screenshot. explore its detected characters and visual style.",
+    chips: ["ai vision", "lettering", "character inventory"],
   },
   {
     icon: Type, marker: "marker-mint",
@@ -67,6 +70,18 @@ const pillars = [
     chips: ["calt", "liga", "swashes"],
   },
   {
+    icon: Shapes, marker: "marker-mint",
+    title: "dingbat / webding / wingding",
+    body: "make pictograms, ornaments, and webding- or wingding-style collections part of your typeface. create your own symbol artwork rather than copying proprietary font designs.",
+    chips: ["dingbats", "webding", "wingding"],
+  },
+  {
+    icon: Asterisk, marker: "marker-lavender",
+    title: "unicode symbols",
+    body: "organize arrows, currency, mathematical marks, and other symbols with unicode character mappings, alongside your letters.",
+    chips: ["unicode", "arrows", "currency", "math"],
+  },
+  {
     icon: BookOpen, marker: "marker-butter",
     title: "inspo board",
     body: "a kanban for in-progress moods. pin scraps, sketches, references and half-finished children.",
@@ -76,19 +91,20 @@ const pillars = [
 
 function FeaturesPage() {
   return (
-    <AppShell title="features" subtitle="every tool in the sketchbook, side by side.">
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {pillars.map((p) => (
-          <div key={p.title} className="paper-card flex flex-col p-6">
-            <div className={`${p.marker} inline-grid h-11 w-11 place-items-center rounded-full`}>
-              <p.icon size={18} strokeWidth={1.6} />
+    <AppShell title="everything we need" subtitle="the fontasy toolkit, from your first letter to your own symbol collection.">
+      <div className="grid border-l border-t border-primary/40 md:grid-cols-2 lg:grid-cols-3">
+        {pillars.map((pillar, index) => (
+          <div key={pillar.title} className="flex flex-col border-b border-r border-primary/40 p-6">
+            <div className="flex items-center justify-between">
+              <span className="document-label">{String(index + 1).padStart(2, "0")} / studio tool</span>
+              <pillar.icon size={20} strokeWidth={1.6} className="text-primary" />
             </div>
-            <h3 className="font-hand mt-4 text-3xl">{p.title}</h3>
-            <p className="mt-2 text-sm text-muted-foreground">{p.body}</p>
+            <h2 className="mt-5 font-serif text-2xl">{pillar.title}</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{pillar.body}</p>
             <div className="mt-4 flex flex-wrap gap-1.5">
-              {p.chips.map((c) => (
-                <span key={c} className="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] lowercase">
-                  {c}
+              {pillar.chips.map((chip) => (
+                <span key={chip} className="border-b border-primary/30 px-1 py-0.5 text-[11px]">
+                  {chip}
                 </span>
               ))}
             </div>
@@ -96,17 +112,12 @@ function FeaturesPage() {
         ))}
       </div>
 
-      <div className="paper-card mt-8 flex flex-wrap items-center justify-between gap-4 p-8">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-primary/40 bg-mint/20 p-6">
         <div>
           <h3 className="font-serif-display text-2xl">ready to draw your first letter?</h3>
           <p className="mt-1 text-sm text-muted-foreground">no install. starts blank. ends as a real font.</p>
         </div>
-        <Link
-          to="/auth"
-          className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm text-background hover:opacity-90"
-        >
-          open studio <ArrowRight size={14} />
-        </Link>
+        <Button asChild><Link to="/fonts">open studio <ArrowRight size={14} /></Link></Button>
       </div>
     </AppShell>
   );

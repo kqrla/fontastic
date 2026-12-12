@@ -3,7 +3,14 @@ import { Upload, Printer, Camera, FileType2 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 
 export const Route = createFileRoute("/templates")({
-  head: () => ({ meta: [{ title: "templates - fontasy" }] }),
+  head: () => ({ meta: [
+      { title: "templates - fontasy" },
+      { name: "description", content: "explore handwriting sheets and single-glyph references for your fontasy projects." },
+      { property: "og:title", content: "templates - fontasy" },
+      { property: "og:description", content: "explore handwriting sheets and single-glyph references for your fontasy projects." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ] }),
   component: TemplatesPage,
 });
 

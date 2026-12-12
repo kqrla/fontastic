@@ -4,7 +4,14 @@ import { User, CreditCard, PenTool, HardDrive, HelpCircle, MessageCircle } from 
 import { AppShell } from "@/components/app-shell";
 
 export const Route = createFileRoute("/settings")({
-  head: () => ({ meta: [{ title: "settings - fontasy" }] }),
+  head: () => ({ meta: [
+      { title: "settings - fontasy" },
+      { name: "description", content: "manage your fontasy account and editor preferences." },
+      { property: "og:title", content: "settings - fontasy" },
+      { property: "og:description", content: "manage your fontasy account and editor preferences." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ] }),
   component: SettingsPage,
 });
 

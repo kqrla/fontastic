@@ -11,6 +11,11 @@ export const Route = createFileRoute("/export")({
     meta: [
       { title: "export - fontasy" },
       { name: "description", content: "download your font as ttf, otf, woff or woff2." },
+    
+      { property: "og:title", content: "export - fontasy" },
+      { property: "og:description", content: "download your font as ttf, otf, woff or woff2." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ExportPage,

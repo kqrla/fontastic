@@ -18,6 +18,11 @@ export const Route = createFileRoute("/imprint/about")({
         content:
           "imprint turns any lettering into a working font. learn how it works and what you can capture.",
       },
+    
+      { property: "og:title", content: "about imprint - fontasy" },
+      { property: "og:description", content: "imprint turns any lettering into a working font. learn how it works and what you can capture." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ImprintAboutPage,

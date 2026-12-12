@@ -9,85 +9,34 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TemplatesRouteImport } from './routes/templates'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as LanguagesRouteImport } from './routes/languages'
-import { Route as KerningRouteImport } from './routes/kerning'
-import { Route as InspoRouteImport } from './routes/inspo'
-import { Route as ImprintRouteImport } from './routes/imprint'
-import { Route as GlyphsRouteImport } from './routes/glyphs'
-import { Route as FontsRouteImport } from './routes/fonts'
-import { Route as FeaturesRouteImport } from './routes/features'
-import { Route as ExportRouteImport } from './routes/export'
-import { Route as EditorRouteImport } from './routes/editor'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ImprintIndexRouteImport } from './routes/imprint.index'
-import { Route as ImprintFeaturesRouteImport } from './routes/imprint.features'
-import { Route as ImprintAboutRouteImport } from './routes/imprint.about'
-import { Route as AccountDemoRouteImport } from './routes/account.demo'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as EditorRouteImport } from './routes/editor'
+import { Route as ExportRouteImport } from './routes/export'
+import { Route as FeaturesRouteImport } from './routes/features'
+import { Route as FontsRouteImport } from './routes/fonts'
+import { Route as GlyphsRouteImport } from './routes/glyphs'
+import { Route as ImprintRouteImport } from './routes/imprint'
+import { Route as InspoRouteImport } from './routes/inspo'
+import { Route as KerningRouteImport } from './routes/kerning'
+import { Route as LanguagesRouteImport } from './routes/languages'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AccountDemoRouteImport } from './routes/account.demo'
+import { Route as ImprintIndexRouteImport } from './routes/imprint.index'
+import { Route as ImprintAboutRouteImport } from './routes/imprint.about'
+import { Route as ImprintFeaturesRouteImport } from './routes/imprint.features'
 
-const TemplatesRoute = TemplatesRouteImport.update({
-  id: '/templates',
-  path: '/templates',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LanguagesRoute = LanguagesRouteImport.update({
-  id: '/languages',
-  path: '/languages',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KerningRoute = KerningRouteImport.update({
-  id: '/kerning',
-  path: '/kerning',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InspoRoute = InspoRouteImport.update({
-  id: '/inspo',
-  path: '/inspo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ImprintRoute = ImprintRouteImport.update({
-  id: '/imprint',
-  path: '/imprint',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GlyphsRoute = GlyphsRouteImport.update({
-  id: '/glyphs',
-  path: '/glyphs',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FontsRoute = FontsRouteImport.update({
-  id: '/fonts',
-  path: '/fonts',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FeaturesRoute = FeaturesRouteImport.update({
-  id: '/features',
-  path: '/features',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ExportRoute = ExportRouteImport.update({
-  id: '/export',
-  path: '/export',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EditorRoute = EditorRouteImport.update({
-  id: '/editor',
-  path: '/editor',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -95,13 +44,74 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRoute = AuthenticatedRouteImport.update({
-  id: '/_authenticated',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const EditorRoute = EditorRouteImport.update({
+  id: '/editor',
+  path: '/editor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExportRoute = ExportRouteImport.update({
+  id: '/export',
+  path: '/export',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturesRoute = FeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FontsRoute = FontsRouteImport.update({
+  id: '/fonts',
+  path: '/fonts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GlyphsRoute = GlyphsRouteImport.update({
+  id: '/glyphs',
+  path: '/glyphs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImprintRoute = ImprintRouteImport.update({
+  id: '/imprint',
+  path: '/imprint',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InspoRoute = InspoRouteImport.update({
+  id: '/inspo',
+  path: '/inspo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KerningRoute = KerningRouteImport.update({
+  id: '/kerning',
+  path: '/kerning',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LanguagesRoute = LanguagesRouteImport.update({
+  id: '/languages',
+  path: '/languages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TemplatesRoute = TemplatesRouteImport.update({
+  id: '/templates',
+  path: '/templates',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AccountDemoRoute = AccountDemoRouteImport.update({
+  id: '/account/demo',
+  path: '/account/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImprintIndexRoute = ImprintIndexRouteImport.update({
@@ -109,25 +119,15 @@ const ImprintIndexRoute = ImprintIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ImprintRoute,
 } as any)
-const ImprintFeaturesRoute = ImprintFeaturesRouteImport.update({
-  id: '/features',
-  path: '/features',
-  getParentRoute: () => ImprintRoute,
-} as any)
 const ImprintAboutRoute = ImprintAboutRouteImport.update({
   id: '/about',
   path: '/about',
   getParentRoute: () => ImprintRoute,
 } as any)
-const AccountDemoRoute = AccountDemoRouteImport.update({
-  id: '/account/demo',
-  path: '/account/demo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AuthenticatedRoute,
+const ImprintFeaturesRoute = ImprintFeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
+  getParentRoute: () => ImprintRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -281,95 +281,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/templates': {
-      id: '/templates'
-      path: '/templates'
-      fullPath: '/templates'
-      preLoaderRoute: typeof TemplatesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/languages': {
-      id: '/languages'
-      path: '/languages'
-      fullPath: '/languages'
-      preLoaderRoute: typeof LanguagesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/kerning': {
-      id: '/kerning'
-      path: '/kerning'
-      fullPath: '/kerning'
-      preLoaderRoute: typeof KerningRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/inspo': {
-      id: '/inspo'
-      path: '/inspo'
-      fullPath: '/inspo'
-      preLoaderRoute: typeof InspoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/imprint': {
-      id: '/imprint'
-      path: '/imprint'
-      fullPath: '/imprint'
-      preLoaderRoute: typeof ImprintRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/glyphs': {
-      id: '/glyphs'
-      path: '/glyphs'
-      fullPath: '/glyphs'
-      preLoaderRoute: typeof GlyphsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fonts': {
-      id: '/fonts'
-      path: '/fonts'
-      fullPath: '/fonts'
-      preLoaderRoute: typeof FontsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/features': {
-      id: '/features'
-      path: '/features'
-      fullPath: '/features'
-      preLoaderRoute: typeof FeaturesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/export': {
-      id: '/export'
-      path: '/export'
-      fullPath: '/export'
-      preLoaderRoute: typeof ExportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/editor': {
-      id: '/editor'
-      path: '/editor'
-      fullPath: '/editor'
-      preLoaderRoute: typeof EditorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -379,11 +295,109 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/editor': {
+      id: '/editor'
+      path: '/editor'
+      fullPath: '/editor'
+      preLoaderRoute: typeof EditorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/export': {
+      id: '/export'
+      path: '/export'
+      fullPath: '/export'
+      preLoaderRoute: typeof ExportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/features': {
+      id: '/features'
+      path: '/features'
+      fullPath: '/features'
+      preLoaderRoute: typeof FeaturesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fonts': {
+      id: '/fonts'
+      path: '/fonts'
+      fullPath: '/fonts'
+      preLoaderRoute: typeof FontsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/glyphs': {
+      id: '/glyphs'
+      path: '/glyphs'
+      fullPath: '/glyphs'
+      preLoaderRoute: typeof GlyphsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/imprint': {
+      id: '/imprint'
+      path: '/imprint'
+      fullPath: '/imprint'
+      preLoaderRoute: typeof ImprintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inspo': {
+      id: '/inspo'
+      path: '/inspo'
+      fullPath: '/inspo'
+      preLoaderRoute: typeof InspoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kerning': {
+      id: '/kerning'
+      path: '/kerning'
+      fullPath: '/kerning'
+      preLoaderRoute: typeof KerningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/languages': {
+      id: '/languages'
+      path: '/languages'
+      fullPath: '/languages'
+      preLoaderRoute: typeof LanguagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/templates': {
+      id: '/templates'
+      path: '/templates'
+      fullPath: '/templates'
+      preLoaderRoute: typeof TemplatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/account/demo': {
+      id: '/account/demo'
+      path: '/account/demo'
+      fullPath: '/account/demo'
+      preLoaderRoute: typeof AccountDemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/imprint/': {
@@ -393,13 +407,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ImprintIndexRouteImport
       parentRoute: typeof ImprintRoute
     }
-    '/imprint/features': {
-      id: '/imprint/features'
-      path: '/features'
-      fullPath: '/imprint/features'
-      preLoaderRoute: typeof ImprintFeaturesRouteImport
-      parentRoute: typeof ImprintRoute
-    }
     '/imprint/about': {
       id: '/imprint/about'
       path: '/about'
@@ -407,19 +414,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ImprintAboutRouteImport
       parentRoute: typeof ImprintRoute
     }
-    '/account/demo': {
-      id: '/account/demo'
-      path: '/account/demo'
-      fullPath: '/account/demo'
-      preLoaderRoute: typeof AccountDemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/imprint/features': {
+      id: '/imprint/features'
+      path: '/features'
+      fullPath: '/imprint/features'
+      preLoaderRoute: typeof ImprintFeaturesRouteImport
+      parentRoute: typeof ImprintRoute
     }
   }
 }
@@ -472,3 +472,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

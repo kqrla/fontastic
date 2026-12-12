@@ -6,7 +6,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { useFontStore, completion } from "@/lib/font-store";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "dashboard - fontasy" }] }),
+  head: () => ({ meta: [
+      { title: "dashboard - fontasy" },
+      { name: "description", content: "return to your fontasy projects, recent fonts, and studio tools." },
+      { property: "og:title", content: "dashboard - fontasy" },
+      { property: "og:description", content: "return to your fontasy projects, recent fonts, and studio tools." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ] }),
   component: DashboardPage,
 });
 

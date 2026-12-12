@@ -19,6 +19,11 @@ export const Route = createFileRoute("/imprint/features")({
         content:
           "every capability of the imprint engine. vision extraction, style analysis, glyph reconstruction, and multi-format export.",
       },
+    
+      { property: "og:title", content: "imprint features - fontasy" },
+      { property: "og:description", content: "every capability of the imprint engine. vision extraction, style analysis, glyph reconstruction, and multi-format export." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ImprintFeaturesPage,

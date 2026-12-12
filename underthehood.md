@@ -1,5 +1,8 @@
 # under the hood
 
+## shared document layout
+the document shell owns the metadata header, page navigation, theme and account controls, studio menu, and footer. the landing page uses it directly; studio pages keep the existing app shell interface. this changes the framing without changing editor state or the font pipeline.
+
 ## folder layout
 ```
 src/

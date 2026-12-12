@@ -9,6 +9,9 @@ export const Route = createFileRoute("/about")({
       { name: "description", content: "fontasy is a cozy browser studio for drawing, editing and exporting your own fonts." },
       { property: "og:title", content: "about fontasy" },
       { property: "og:description", content: "a sketchbook for typography. made for the curious." },
+    
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AboutPage,

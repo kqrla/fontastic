@@ -9,6 +9,11 @@ export const Route = createFileRoute("/fonts")({
     meta: [
       { title: "my fonts - fontasy" },
       { name: "description", content: "your personal library of fonts in progress." },
+    
+      { property: "og:title", content: "my fonts - fontasy" },
+      { property: "og:description", content: "your personal library of fonts in progress." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: FontsPage,

@@ -25,6 +25,11 @@ export const Route = createFileRoute("/imprint/")({
         content:
           "upload any lettering sample and extract a complete font. handwriting, screenshots, logos, posters, book pages.",
       },
+    
+      { property: "og:title", content: "imprint studio - fontasy" },
+      { property: "og:description", content: "upload any lettering sample and extract a complete font. handwriting, screenshots, logos, posters, book pages." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ImprintStudioPage,

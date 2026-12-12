@@ -2,6 +2,8 @@
 
 ## fontasy studio (frontend)
 
+- use the shared document shell for the landing and app shell so navigation and page framing stay consistent without coupling typography tools to public-page content.
+
 tanstack start app in `src/`. `bun run dev` / `vite dev`; the font pipeline is
 client-side (`src/lib/font-engine.ts`, opentype.js).
 

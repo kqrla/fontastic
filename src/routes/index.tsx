@@ -1,217 +1,70 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  Asterisk,
-  Check,
-  Flower2,
-  Sparkle,
-  Sun,
-  PenTool,
-  Grid3x3,
-  Wand2,
-  Layers,
-  Languages,
-  Download,
-} from "lucide-react";
+import { ArrowRight, Download, Grid3x3, Languages, Layers, PenTool, Shapes, Wand2, Asterisk, ArrowUpRight } from "lucide-react";
+import { DocumentShell } from "@/components/layout/document-shell";
+import { Button } from "@/components/ui/button";
+import heroArtwork from "@/assets/hero-doodles.jpg";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "fontasy - a sketchbook for building fonts" },
-      { name: "description", content: "draw, upload, edit and export real fonts directly in your browser. a cozy studio for collecting letters." },
-      { property: "og:title", content: "fontasy - a sketchbook for building fonts" },
-      { property: "og:description", content: "draw, upload, edit and export real fonts directly in your browser." },
-    ],
-  }),
+  head: () => ({ meta: [
+    { title: "fontasy | your personal type foundry" },
+    { name: "description", content: "draw, collect, and export your own fonts. a browser studio for lettering, dingbats, and unicode symbols." },
+    { property: "og:title", content: "fontasy | your personal type foundry" },
+    { property: "og:description", content: "one letter at a time. a personal studio for making typefaces and symbol fonts." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   component: Landing,
 });
 
+const studioFeatures = [
+  { icon: PenTool, title: "glyph editor", description: "draw a letter, trace an image, or reshape your vector nodes.", to: "/editor" },
+  { icon: Wand2, title: "imprint", description: "start with lettering from a page, a logo, a sign, or a screenshot.", to: "/imprint" },
+  { icon: Grid3x3, title: "glyph inventory", description: "collect characters and see which pieces of your alphabet are still missing.", to: "/glyphs" },
+  { icon: Layers, title: "families & styles", description: "a place for regular, bold, italic, and all your different lettering moods.", to: "/fonts" },
+  { icon: Languages, title: "multilingual", description: "make room for scripts, accents, and letters beyond the basic latin alphabet.", to: "/languages" },
+  { icon: Download, title: "export anywhere", description: "take your work with you as .ttf, .otf, .woff, or .woff2.", to: "/export" },
+  { icon: Shapes, title: "dingbat / webding / wingding", description: "design pictograms, ornamental marks, and webding- or wingding-style symbol collections.", to: "/glyphs" },
+  { icon: Asterisk, title: "unicode symbols", description: "give arrows, mathematical marks, currency, and other symbols their own unicode character.", to: "/glyphs" },
+] as const;
+
 function Landing() {
   return (
-    <div className="min-h-screen">
-      {/* nav */}
-      <nav className="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-5">
-        <Link to="/" className="flex items-center gap-2">
-          <Sparkle size={16} />
-          <span className="font-hand text-2xl">fontasy</span>
-        </Link>
-        <div className="hidden items-center gap-7 md:flex">
-          <Link to="/fonts" className="small-caps text-foreground/70 hover:text-foreground">studio</Link>
-          <Link to="/imprint" className="small-caps text-foreground/70 hover:text-foreground">imprint</Link>
-          <Link to="/templates" className="small-caps text-foreground/70 hover:text-foreground">templates</Link>
-          <Link to="/inspo" className="small-caps text-foreground/70 hover:text-foreground">inspo</Link>
-        </div>
-        <Link
-          to="/auth"
-          className="rounded-full border border-foreground/70 bg-background px-4 py-1.5 small-caps"
-        >
-          sign in
-        </Link>
-      </nav>
-
-      {/* hero */}
-      <section className="relative mx-auto max-w-[1200px] px-6 pb-20 pt-10 md:pt-16">
-        <Sun className="absolute left-10 top-6 hidden text-foreground/60 md:block" size={28} strokeWidth={1.4} />
-        <Asterisk className="absolute right-20 top-2 hidden text-foreground/60 md:block" size={26} strokeWidth={1.4} />
-        <Flower2 className="absolute -right-2 bottom-6 hidden text-foreground/60 md:block" size={36} strokeWidth={1.2} />
-
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mx-auto max-w-3xl text-center"
-        >
-          <span className="pill-row small-caps inline-block" style={{ background: "color-mix(in oklch, var(--mint) 55%, var(--paper))", borderColor: "transparent" }}>
-            a sketchbook for building fonts
-          </span>
-          <h1 className="mt-6 font-serif-display text-5xl leading-[1.05] md:text-7xl">
-            draw a letter,
-            <br />
-            <span className="marker-swipe font-hand">grow a font</span>.
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
-            fontasy is the cozy browser studio for drawing, tracing, and shipping
-            real .ttf, .otf, .woff and .woff2 files. one quiet letter at a time.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link
-              to="/fonts"
-              className="blob-btn inline-flex items-center gap-2 bg-foreground px-6 py-3 text-sm text-background"
-            >
-              open the studio <ArrowRight size={14} />
-            </Link>
-            <Link
-              to="/imprint"
-              className="blob-btn inline-flex items-center gap-2 border border-foreground/40 bg-background px-6 py-3 text-sm"
-            >
-              <Wand2 size={14} /> try imprint
-            </Link>
-          </div>
-          <p className="mt-6 small-caps text-foreground/60">no install . no math degree . just letters</p>
-        </motion.div>
-
-        {/* hero card */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.15 }}
-          className="mx-auto mt-14 grid max-w-4xl grid-cols-1 gap-5 md:grid-cols-3"
-        >
-          {[
-            { k: "Aa", c: "var(--blush)" },
-            { k: "fg", c: "var(--mint)" },
-            { k: "&?", c: "var(--butter)" },
-          ].map((s) => (
-            <div key={s.k} className="paper-card grid aspect-[5/4] place-items-center" style={{ background: `color-mix(in oklch, ${s.c} 35%, var(--paper))` }}>
-              <span className="font-hand text-[110px] leading-none">{s.k}</span>
-            </div>
-          ))}
-        </motion.div>
-      </section>
-
-      {/* features */}
-      <section className="mx-auto max-w-[1200px] px-6 py-16">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="small-caps text-foreground/60">the studio</span>
-          <h2 className="mt-2 font-serif-display text-3xl md:text-4xl">
-            everything you need to grow a typeface
-          </h2>
-        </div>
-        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {[
-            { Icon: PenTool, title: "glyph editor", body: "draw with pen, eraser, or drag vector nodes. import a photo to trace.", bg: "var(--blush)" },
-            { Icon: Wand2, title: "imprint", body: "upload a notebook page and extract a whole font from your handwriting.", bg: "var(--mint)" },
-            { Icon: Grid3x3, title: "inventory", body: "see every glyph at a glance. spot what's missing in a heartbeat.", bg: "var(--butter)" },
-            { Icon: Layers, title: "families & styles", body: "regular, italic, bold, weight axes. one family, many moods.", bg: "var(--peach)" },
-            { Icon: Languages, title: "multilingual", body: "latin, cyrillic, greek, accents. ship type that travels.", bg: "var(--lavender)" },
-            { Icon: Download, title: "export anywhere", body: ".ttf .otf .woff .woff2 in a single click. no command line.", bg: "var(--mint)" },
-          ].map(({ Icon, title, body, bg }) => (
-            <motion.div
-              key={title}
-              whileHover={{ y: -3 }}
-              className="paper-card p-6"
-            >
-              <div
-                className="grid h-11 w-11 place-items-center rounded-2xl"
-                style={{ background: `color-mix(in oklch, ${bg} 60%, var(--paper))` }}
-              >
-                <Icon size={18} strokeWidth={1.5} />
-              </div>
-              <h3 className="mt-4 font-serif-display text-2xl">{title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{body}</p>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* imprint highlight */}
-      <section className="mx-auto max-w-[1200px] px-6 py-16">
-        <div className="paper-card grid gap-8 p-8 md:grid-cols-2 md:p-12" style={{ background: "color-mix(in oklch, var(--lavender) 35%, var(--paper))" }}>
-          <div>
-            <span className="small-caps text-foreground/60">new . powered by ai</span>
-            <h2 className="mt-2 font-serif-display text-4xl">imprint a font from a page you already wrote</h2>
-            <p className="mt-3 text-muted-foreground">
-              upload a notebook scan, a journal entry, or an ipad screenshot. fontasy hunts down every glyph, clusters them into characters, learns your style, and reconstructs the letters you didn't write.
-            </p>
-            <ul className="mt-5 space-y-2 text-sm">
-              {[
-                "automatic glyph extraction",
-                "handwriting dna analysis",
-                "missing-character reconstruction",
-                "live preview as you type",
-              ].map((t) => (
-                <li key={t} className="flex items-center gap-2">
-                  <Check size={14} /> {t}
-                </li>
-              ))}
-            </ul>
-            <Link
-              to="/imprint"
-              className="blob-btn mt-6 inline-flex items-center gap-2 bg-foreground px-5 py-2.5 text-sm text-background"
-            >
-              extract a font <ArrowRight size={14} />
-            </Link>
-          </div>
-          <div className="grid grid-cols-6 gap-2">
-            {"abcdefghijklmnopqrstuvwxyz".split("").map((c, i) => (
-              <div
-                key={c}
-                className="grid aspect-square place-items-center rounded-xl font-hand text-2xl"
-                style={{
-                  background: i % 4 === 0
-                    ? "color-mix(in oklch, var(--mint) 60%, var(--paper))"
-                    : i % 4 === 1
-                    ? "color-mix(in oklch, var(--butter) 55%, var(--paper))"
-                    : i % 4 === 2
-                    ? "color-mix(in oklch, var(--blush) 55%, var(--paper))"
-                    : "color-mix(in oklch, var(--paper-deep) 70%, var(--paper))",
-                }}
-              >
-                {c}
-              </div>
-            ))}
+    <DocumentShell>
+      <div className="grid grid-cols-2 border-b border-primary/40 sm:grid-cols-4">
+        {[{ label: "document", value: "the studio" }, { label: "type", value: "font creation" }, { label: "medium", value: "your browser" }, { label: "pace", value: "one letter at a time" }].map((field) => <div key={field.label} className="border-r border-primary/40 px-5 py-3 last:border-r-0"><div className="document-label">{field.label}</div><div className="mt-1 text-xs">{field.value}</div></div>)}
+      </div>
+      <section className="landing-cover" style={{ backgroundImage: `url(${heroArtwork})` }}>
+        <div className="landing-cover-wash" />
+        <div className="relative px-5 py-10 sm:px-10 sm:py-12">
+          <p className="document-label text-primary">a personal type foundry</p>
+          <h1 className="mt-3 font-serif text-7xl leading-none text-primary sm:text-8xl">fontasy</h1>
+          <p className="mt-5 font-serif text-4xl leading-tight sm:text-5xl">draw a letter.<br />grow a <span className="font-hand">font.</span></p>
+          <p className="mt-5 max-w-md text-base leading-relaxed">a sketchbook for drawing, tracing, and collecting letters. made in your browser. taken anywhere.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Button asChild><Link to="/fonts">open the studio <ArrowRight /></Link></Button>
+            <Button asChild variant="outline"><Link to="/imprint">try imprint <Wand2 /></Link></Button>
           </div>
         </div>
       </section>
-
-      {/* cta */}
-      <section className="mx-auto max-w-[1200px] px-6 pb-24 pt-8">
-        <div className="paper-card mx-auto max-w-3xl p-10 text-center" style={{ background: "color-mix(in oklch, var(--butter) 45%, var(--paper))" }}>
-          <h3 className="font-serif-display text-3xl md:text-4xl">
-            now you can, with <span className="font-hand text-4xl md:text-5xl">fontasy</span>
-          </h3>
-          <p className="mt-3 text-muted-foreground">made slowly . on paper . in your browser</p>
-          <div className="mt-6 flex justify-center gap-3">
-            <Link to="/auth" className="blob-btn inline-flex items-center gap-2 bg-foreground px-6 py-3 text-sm text-background">
-              create your sketchbook <ArrowRight size={14} />
-            </Link>
-            <Link to="/fonts" className="blob-btn inline-flex items-center gap-2 border border-foreground/40 bg-background px-6 py-3 text-sm">
-              browse the studio
-            </Link>
-          </div>
+      <div className="document-strip">01 / a little introduction</div>
+      <section className="grid border-b border-primary/40 md:grid-cols-2">
+        <p className="px-5 py-7 font-serif text-2xl leading-relaxed sm:px-8 md:border-r md:border-primary/40">not a scary type-design tool.<br />your own collection of letters.</p>
+        <p className="px-5 py-7 text-sm leading-relaxed text-muted-foreground sm:px-8">start with a sketch, a scan, or one letter you love. shape it in the editor, give it a place in your alphabet, and export a font that belongs to you.</p>
+      </section>
+      <section>
+        <div className="document-strip">02 / the toolkit</div>
+        <div className="border-b border-primary/40 px-5 py-7 sm:px-8"><h2 className="font-serif text-4xl text-primary">everything we need</h2><p className="mt-2 text-sm text-muted-foreground">letters, symbols, and the tools to bring them together.</p></div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4">
+          {studioFeatures.map((feature, index) => <Link key={feature.title} to={feature.to} className="document-feature group flex min-h-56 flex-col border-b border-primary/40 p-5 hover:bg-accent/20 sm:border-r"><div className="flex items-center justify-between"><span className="document-label">0{index + 1}</span><feature.icon size={20} strokeWidth={1.4} className="text-primary" /></div><h3 className="mt-7 font-serif text-2xl">{feature.title}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{feature.description}</p><ArrowUpRight size={16} className="mt-4 text-primary" /></Link>)}
         </div>
       </section>
-    </div>
+      <div className="document-strip">03 / start with what you have</div>
+      <section className="grid border-b border-primary/40 bg-mint/20 md:grid-cols-[1.4fr_1fr]">
+        <div className="px-5 py-8 sm:px-8"><span className="document-label">imprint</span><h2 className="mt-3 font-serif text-4xl">a font can begin<br />anywhere.</h2><p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">a notebook page, a printed label, a poster, or a screenshot. bring lettering into imprint and explore the characters and style it detects.</p><Button asChild variant="outline" className="mt-6"><Link to="/imprint">bring your lettering <ArrowRight /></Link></Button></div>
+        <div className="grid grid-cols-4 border-t border-primary/40 md:border-l md:border-t-0">{"abcdefghijkl".split("").map((letter) => <div key={letter} className="grid min-h-20 place-items-center border-b border-r border-primary/30 font-hand text-5xl">{letter}</div>)}</div>
+      </section>
+      <div className="document-strip">04 / the first page</div>
+      <section className="flex flex-wrap items-center justify-between gap-6 bg-blush/20 px-5 py-9 sm:px-8"><div><h2 className="font-serif text-3xl">a space for your next alphabet.</h2><p className="mt-2 text-sm text-muted-foreground">no install. no rush. just your letters.</p></div><Button asChild><Link to="/account/demo">take a look around <ArrowRight /></Link></Button></section>
+    </DocumentShell>
   );
 }

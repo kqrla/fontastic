@@ -3,7 +3,14 @@ import { useState } from "react";
 import { AppShell } from "@/components/app-shell";
 
 export const Route = createFileRoute("/languages")({
-  head: () => ({ meta: [{ title: "languages - fontasy" }] }),
+  head: () => ({ meta: [
+      { title: "languages - fontasy" },
+      { name: "description", content: "explore unicode script packs and multilingual font coverage in fontasy." },
+      { property: "og:title", content: "languages - fontasy" },
+      { property: "og:description", content: "explore unicode script packs and multilingual font coverage in fontasy." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ] }),
   component: LangPage,
 });
 

@@ -8,6 +8,11 @@ export const Route = createFileRoute("/account/demo")({
     meta: [
       { title: "account demo - fontasy" },
       { name: "description", content: "tour the full fontasy account experience without signing up." },
+    
+      { property: "og:title", content: "account demo - fontasy" },
+      { property: "og:description", content: "tour the full fontasy account experience without signing up." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AccountDemoPage,

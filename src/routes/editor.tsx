@@ -21,6 +21,11 @@ export const Route = createFileRoute("/editor")({
     meta: [
       { title: "glyph editor - fontasy" },
       { name: "description", content: "draw and shape a single glyph on a paper canvas." },
+    
+      { property: "og:title", content: "glyph editor - fontasy" },
+      { property: "og:description", content: "draw and shape a single glyph on a paper canvas." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: EditorPage,

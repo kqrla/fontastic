@@ -4,7 +4,14 @@ import { Plus, ArrowRight, ArrowLeft } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 
 export const Route = createFileRoute("/inspo")({
-  head: () => ({ meta: [{ title: "inspo board - fontasy" }] }),
+  head: () => ({ meta: [
+      { title: "inspo board - fontasy" },
+      { name: "description", content: "organize lettering ideas and references on the fontasy inspiration board." },
+      { property: "og:title", content: "inspo board - fontasy" },
+      { property: "og:description", content: "organize lettering ideas and references on the fontasy inspiration board." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ] }),
   component: InspoPage,
 });
 

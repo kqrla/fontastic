@@ -147,8 +147,70 @@
   h1, h2, h3, h4 {
     font-family: var(--font-serif);
     font-weight: 300;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
   }
+}
+
+/* document framing is deliberately separate from the rounded drawing tools. */
+.document-site {
+  max-width: 1160px;
+  margin: 24px auto;
+  border: 1px solid var(--primary);
+  background: var(--background);
+}
+.document-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--background);
+  border-bottom: 1px solid var(--primary);
+}
+.document-label {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--primary);
+  font-weight: 500;
+}
+.document-strip {
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--primary);
+  background: color-mix(in oklch, var(--blush) 25%, var(--background));
+  color: var(--primary);
+  font-size: 11px;
+}
+.document-spine {
+  position: fixed;
+  top: 50%;
+  left: 12px;
+  writing-mode: vertical-rl;
+  transform: translateY(-50%) rotate(180deg);
+  font-size: 10px;
+  color: var(--primary);
+  opacity: 0.6;
+}
+.document-footer { border-top: 1px solid var(--primary); }
+.landing-cover {
+  position: relative;
+  isolation: isolate;
+  background-size: cover;
+  background-position: center;
+  border-bottom: 1px solid var(--primary);
+}
+.landing-cover-wash {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklch, var(--background) 87%, transparent);
+}
+.document-feature { transition: background-color 180ms ease; }
+@media (max-width: 1240px) {
+  .document-site { margin: 16px 24px; }
+  .document-spine { display: none; }
+}
+@media (max-width: 640px) {
+  .document-site { margin: 0; border-left: 0; border-right: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .document-feature { transition: none; }
 }
 
 @layer utilities {

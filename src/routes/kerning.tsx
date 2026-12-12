@@ -4,7 +4,14 @@ import { AppShell } from "@/components/app-shell";
 import { useFontStore } from "@/lib/font-store";
 
 export const Route = createFileRoute("/kerning")({
-  head: () => ({ meta: [{ title: "kerning lab - fontasy" }] }),
+  head: () => ({ meta: [
+      { title: "kerning lab - fontasy" },
+      { name: "description", content: "explore text size, tracking, and line height in the fontasy kerning lab." },
+      { property: "og:title", content: "kerning lab - fontasy" },
+      { property: "og:description", content: "explore text size, tracking, and line height in the fontasy kerning lab." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ] }),
   component: KerningPage,
 });
 
