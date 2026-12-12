@@ -7,7 +7,9 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 Format = Literal["ttf", "otf", "woff", "woff2"]
-SourceKind = Literal["glyphs", "editor", "plugin", "svg", "scan"]
+SourceKind = Literal["glyphs", "editor", "plugin", "web", "svg", "scan"]
+GlyphSet = Literal["alphabetic", "dingbat"]
+Script = Literal["latin"]
 
 
 class GlyphInput(BaseModel):
@@ -30,6 +32,10 @@ class SourceSpec(BaseModel):
     document: dict[str, Any] | None = Field(default=None, description="Raw source document")
     files: dict[str, str] | None = Field(default=None, description="filename -> file contents (svg/zip as base64)")
     options: dict[str, Any] | None = None
+    pen: str | None = Field(
+        default=None,
+        description="Pen/texture the source was drawn with (studio pen/vector, standalone clean/rough/crayon/pencil/chalk)",
+    )
 
 
 class StyleOptions(BaseModel):
@@ -60,6 +66,11 @@ class BuildRequest(BaseModel):
     license: str = ""
     description: str = ""
     sources: list[SourceSpec]
+    glyph_set: GlyphSet = Field(
+        default="alphabetic",
+        description="alphabetic maps labels to characters; dingbat maps every shape to the private use area",
+    )
+    script: Script = Field(default="latin", description="Writing system; only latin is bridged for now")
     styles: StyleOptions = Field(default_factory=StyleOptions)
     metrics: MetricsOptions = Field(default_factory=MetricsOptions)
     formats: list[Format] = Field(default_factory=lambda: ["ttf", "woff2"])
@@ -111,6 +122,7 @@ class BuildResult(BaseModel):
     build_id: str
     family: str
     created_at: str
+    glyph_set: GlyphSet = "alphabetic"
     metrics: BuildMetrics
     glyphs: list[GlyphReport]
     coverage: dict[str, list[str]]

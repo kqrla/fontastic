@@ -15,7 +15,8 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 
-from .adapters import read_source
+from .adapters import RawGlyph, read_source
+from .adapters.base import SECTION_TABLE
 from .adapters.scan import read_scan_images
 from .completion import VisionUnavailable, complete_with_vision
 from .config import settings
@@ -62,7 +63,11 @@ def health() -> dict[str, Any]:
 def capabilities() -> dict[str, Any]:
     return {
         "version": VERSION,
-        "sources": ["glyphs", "editor", "plugin", "svg", "scan"],
+        "sources": ["glyphs", "editor", "plugin", "web", "svg", "scan"],
+        "sections": list(SECTION_TABLE),
+        "glyph_sets": ["alphabetic", "dingbat"],
+        "scripts": ["latin"],
+        "pens": ["pen", "vector", "clean", "rough", "crayon", "pencil", "chalk"],
         "formats": ["ttf", "otf", "woff", "woff2"],
         "styles": {"weights": [400, 500, 600, 700], "italic": True},
         "variable": {"axes": ["wght"], "range": [400, 700]},
@@ -79,6 +84,21 @@ def build(request: BuildRequest) -> BuildResult:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
 
+def _sections_table(glyphs: list[RawGlyph]) -> list[dict[str, Any]]:
+    """The main-branch glyph table: detected characters grouped by row type."""
+    sections: dict[str, list[dict[str, Any]]] = {}
+    for glyph in glyphs:
+        x0, y0, x1, y1 = glyph.outline.bbox()
+        sections.setdefault(glyph.section or "caps", []).append({
+            "label": glyph.label,
+            "unicode": glyph.unicodes[0] if glyph.unicodes else None,
+            "path": glyph.outline.to_svg_path(),
+            "row": glyph.row,
+            "bounds": {"x": round(x0), "y": round(y0), "w": round(x1 - x0), "h": round(y1 - y0)},
+        })
+    return [{"type": kind, "count": len(chars), "chars": chars} for kind, chars in sections.items()]
+
+
 @app.post("/api/v1/scan")
 async def scan(
     files: list[UploadFile] = File(...),  # noqa: B008 - fastapi dependency idiom
@@ -93,6 +113,7 @@ async def scan(
         raise HTTPException(status_code=422, detail="options must be JSON") from error
     glyphs, results = read_scan_images(blobs, opts)
     return JSONResponse({
+        "sections": _sections_table(glyphs),
         "scans": [
             {
                 "width": result.width,
@@ -141,6 +162,7 @@ async def build_from_scan(
 
     request = BuildRequest(
         family=family,
+        glyph_set="dingbat" if (scan_options or {}).get("mode") == "dingbat" else "alphabetic",
         sources=[SourceSpec(kind="glyphs", glyphs=[
             GlyphInput(
                 label=glyph.label,
@@ -225,11 +247,22 @@ def download(build_id: str, name: str) -> FileResponse:
     return FileResponse(str(path), filename=name)
 
 
+def _dingbat_samples(manifest: dict[str, Any]) -> list[tuple[str, int]] | None:
+    """A dingbat specimen shows its own shapes, not a latin pangram."""
+    if manifest.get("glyph_set") != "dingbat":
+        return None
+    chars = "".join(chr(item["unicode"]) for item in manifest.get("glyphs", []))
+    return [(chars[i:i + 16], 72) for i in range(0, min(len(chars), 64), 16)]
+
+
 @app.get("/api/v1/builds/{build_id}/preview.png")
 def preview_png(build_id: str, text: str = "Hamburgefonstiv", size: int = 96, style: str = "Regular") -> Response:
     path = _static_ttf(build_id, style)
     if path is None:
         raise HTTPException(status_code=404, detail="no static ttf in this build")
+    manifest = store.read_manifest(build_id) or {}
+    if manifest.get("glyph_set") == "dingbat" and text == "Hamburgefonstiv":
+        text = "".join(chr(item["unicode"]) for item in manifest.get("glyphs", []))[:24]
     image = render_text(path, text[:120], max(12, min(size, 400)))
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
@@ -242,7 +275,7 @@ def preview_sheet(build_id: str, style: str = "Regular") -> Response:
     if path is None:
         raise HTTPException(status_code=404, detail="no static ttf in this build")
     manifest = store.read_manifest(build_id) or {}
-    image = render_specimen(path, str(manifest.get("family") or "specimen"))
+    image = render_specimen(path, str(manifest.get("family") or "specimen"), _dingbat_samples(manifest))
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
     return Response(buffer.getvalue(), media_type="image/png")

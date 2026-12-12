@@ -44,7 +44,7 @@ def read_source(spec: SourceSpec) -> list[RawGlyph]:
     if spec.kind == "editor":
         return read_editor_document(spec.document or {})
 
-    if spec.kind == "plugin":
+    if spec.kind in ("plugin", "web"):
         return read_plugin_payload(spec.document or {})
 
     if spec.kind == "svg":
@@ -61,7 +61,10 @@ def read_source(spec: SourceSpec) -> list[RawGlyph]:
                 blobs.append(base64.b64decode(value))
             except Exception:  # noqa: BLE001, S112 - skip undecodable entries
                 continue
-        glyphs, _ = read_scan_images(blobs, spec.options)
+        options = dict(spec.options or {})
+        if spec.pen and "pen" not in options:
+            options["pen"] = spec.pen
+        glyphs, _ = read_scan_images(blobs, options or None)
         return glyphs
 
     return []

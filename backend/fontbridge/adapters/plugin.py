@@ -3,6 +3,12 @@
 The plugin posts `sections` of traced characters, each with a `vectorPath`
 already in bbox-local pixels (y down).  We re-anchor every contour at its
 absolute image position so the shared normaliser can align baselines.
+
+The standalone web apps in those repositories post the same payload, plus a
+`mode`: `alphabetic` (rows classified against the main table), `dingbat`
+(every shape is a symbol, mapped to the private use area in source order) or
+`bead` (A-Z bead sheet).  `textureMode` names the pen the raster was drawn
+with; it is already baked into the traced path, so it is carried, not re-applied.
 """
 
 from __future__ import annotations
@@ -10,10 +16,11 @@ from __future__ import annotations
 from typing import Any
 
 from ..geometry import parse_svg_path
-from .base import RawGlyph, unicodes_for_label
+from .base import DINGBAT_BASE, RawGlyph, canonical_section, unicodes_for_label
 
 
 def _from_char(entry: dict[str, Any], section: str, index: int) -> RawGlyph | None:
+    section = canonical_section(section) or "caps"
     path = entry.get("vectorPath") or entry.get("path") or entry.get("d")
     if not path:
         return None
@@ -34,6 +41,7 @@ def _from_char(entry: dict[str, Any], section: str, index: int) -> RawGlyph | No
         unicodes=unicodes,
         advance=None,
         row=entry.get("row"),
+        section=section,
         source="plugin",
     )
 
@@ -72,7 +80,24 @@ def _assign_rows(entries: list[tuple[RawGlyph, dict[str, Any]]]) -> None:
             glyph.row = index
 
 
+def _apply_mode(glyphs: list[RawGlyph], mode: str) -> None:
+    """Resolve the payload's glyph-set mode onto the collected glyphs."""
+    if mode == "dingbat":
+        next_cp = DINGBAT_BASE
+        for glyph in glyphs:
+            if glyph.unicodes and all(cp >= DINGBAT_BASE for cp in glyph.unicodes):
+                continue
+            glyph.unicodes = [next_cp]
+            next_cp += 1
+        return
+    if mode == "bead":
+        for index, glyph in enumerate(glyphs):
+            if not glyph.unicodes and index < 26:
+                glyph.unicodes = [ord("A") + index]
+
+
 def read_plugin_payload(payload: dict[str, Any]) -> list[RawGlyph]:
+    mode = str(payload.get("mode") or "alphabetic").strip().lower()
     out: list[RawGlyph] = []
     placed: list[tuple[RawGlyph, dict[str, Any]]] = []
     sections = payload.get("sections")
@@ -97,5 +122,6 @@ def read_plugin_payload(payload: dict[str, Any]) -> list[RawGlyph]:
                 if glyph:
                     out.append(glyph)
                     placed.append((glyph, entry.get("bounds") or {}))
+    _apply_mode(out, mode)
     _assign_rows(placed)
     return out

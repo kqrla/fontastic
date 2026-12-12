@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from PIL import Image, ImageDraw
 
-from fontbridge.trace import TraceOptions, otsu, trace_image
+from fontbridge.trace import TraceOptions, otsu, trace_image, trace_options
 
 
 def _sheet(squares: list[tuple[int, int, int, int]], size=(600, 200)) -> Image.Image:
@@ -54,6 +54,29 @@ def test_two_rows_are_grouped():
     result = trace_image(image, TraceOptions(blur_sigma=0, dilate_radius=0, epsilon=1.0))
     assert len(result.rows) == 2
     assert len(result.glyphs) == 6
+
+
+def test_dingbat_and_bead_modes_label_their_shapes():
+    image = _sheet([(40, 60, 80, 140), (200, 60, 240, 140), (360, 60, 400, 140)])
+    dingbat = trace_image(image, TraceOptions(blur_sigma=0, dilate_radius=0, epsilon=1.0, mode="dingbat"))
+    assert [glyph.label for glyph in dingbat.glyphs] == ["D01", "D02", "D03"]
+    assert {glyph.section_type for glyph in dingbat.glyphs} == {"dingbat"}
+
+    bead = trace_image(image, TraceOptions(blur_sigma=0, dilate_radius=0, epsilon=1.0, mode="bead"))
+    assert [glyph.label for glyph in bead.glyphs] == ["A", "B", "C"]
+    assert {glyph.section_type for glyph in bead.glyphs} == {"caps"}
+
+
+def test_pen_presets_soften_textured_pens_and_keep_explicit_options():
+    assert trace_options({"pen": "clean"}) == TraceOptions()
+    assert trace_options({"pen": "crayon"}).dilate_radius == 2
+    assert trace_options({"pen": "pencil"}).epsilon < TraceOptions().epsilon
+    # explicit request values always beat the pen preset
+    explicit = trace_options({"pen": "crayon", "epsilon": 1.0, "dilate_radius": 0})
+    assert explicit.epsilon == 1.0
+    assert explicit.dilate_radius == 0
+    # an unknown pen name changes nothing
+    assert trace_options({"pen": "fountain"}) == TraceOptions()
 
 
 def test_otsu_separates_ink():

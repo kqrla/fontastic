@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image, ImageDraw
 
 from fontbridge import main as main_module
 from fontbridge.store import BuildStore
@@ -36,7 +38,53 @@ def test_health_and_capabilities(client: TestClient):
     assert health["status"] == "ok"
     capabilities = client.get("/api/v1/capabilities").json()
     assert "scan" in capabilities["sources"]
+    assert "web" in capabilities["sources"]
     assert "woff2" in capabilities["formats"]
+    assert capabilities["sections"] == ["caps", "lower", "number", "symbol"]
+    assert capabilities["glyph_sets"] == ["alphabetic", "dingbat"]
+    assert capabilities["scripts"] == ["latin"]
+
+
+def test_dingbat_build_maps_to_private_use_area(client: TestClient):
+    payload = _payload()
+    payload["family"] = "Marks"
+    payload["glyph_set"] = "dingbat"
+    payload["sources"] = [{"kind": "glyphs", "glyphs": [
+        {"label": "D01", "path": PATHS["A"], "space": "font"},
+        {"label": "D02", "path": PATHS["B"], "space": "font"},
+    ]}]
+    response = client.post("/api/v1/build", json=payload)
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["glyph_set"] == "dingbat"
+    assert [item["unicode"] for item in result["glyphs"]] == [0xE000, 0xE001]
+    assert "missing_basic" not in result["coverage"]
+    assert result["coverage"]["dingbats"] == ["\ue000", "\ue001"]
+    assert client.get(result["specimen_url"]).status_code == 200
+
+
+def test_scan_returns_main_table_sections_with_dingbat_pua(client: TestClient):
+    image = Image.new("L", (600, 320), 255)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle([60, 60, 120, 150], fill=0)
+    draw.rectangle([300, 60, 360, 150], fill=0)
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    response = client.post(
+        "/api/v1/scan",
+        files={"files": ("sheet.png", buffer.getvalue(), "image/png")},
+        data={"options": '{"mode": "dingbat", "pen": "crayon"}'},
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["sections"][0]["type"] == "dingbat"
+    assert [char["unicode"] for char in body["sections"][0]["chars"]] == [0xE000, 0xE001]
+
+
+def test_unknown_script_is_rejected(client: TestClient):
+    payload = _payload()
+    payload["script"] = "cyrillic"
+    assert client.post("/api/v1/build", json=payload).status_code == 422
 
 
 def test_build_and_download(client: TestClient):

@@ -7,7 +7,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .adapters import read_source
+from .adapters import RawGlyph, read_source
+from .adapters.base import DINGBAT_BASE
 from .builder import (
     BuildOptions,
     StylePlan,
@@ -29,12 +30,31 @@ class EmptySourceError(ValueError):
     pass
 
 
+def _assign_dingbat_unicodes(raw: list[RawGlyph], start: int = DINGBAT_BASE) -> None:
+    """A dingbat set has no alphabetic labels: map each shape to the PUA in order."""
+    next_cp = start
+    for glyph in raw:
+        if glyph.unicodes:
+            continue
+        glyph.unicodes = [next_cp]
+        next_cp += 1
+
+
+def _dingbat_samples(glyphs) -> list[tuple[str, int]]:
+    chars = "".join(chr(cp) for cp in sorted({cp for glyph in glyphs for cp in glyph.unicodes}))
+    return [(chars[i:i + 16], 72) for i in range(0, min(len(chars), 64), 16)]
+
+
 def run_build(request: BuildRequest, store: BuildStore) -> BuildResult:
     raw = []
     for spec in request.sources:
         raw.extend(read_source(spec))
     if not raw:
         raise EmptySourceError("no drawable glyphs were found in the supplied sources")
+
+    dingbat = request.glyph_set == "dingbat"
+    if dingbat:
+        _assign_dingbat_unicodes(raw)
 
     normalized = normalize_glyphs(raw, request.metrics, request.styles.side_bearing)
     glyphs = normalized.glyphs
@@ -68,7 +88,9 @@ def run_build(request: BuildRequest, store: BuildStore) -> BuildResult:
     outcome = build_family(glyphs, normalized.metrics, plan, options, workdir)
     cleanup_masters(workdir)
 
-    specimen_path = _write_specimen(workdir, outcome.files, request.family)
+    specimen_path = _write_specimen(
+        workdir, outcome.files, request.family, _dingbat_samples(glyphs) if dingbat else None,
+    )
 
     files = [
         BuildFile(
@@ -85,10 +107,16 @@ def run_build(request: BuildRequest, store: BuildStore) -> BuildResult:
     ]
 
     coverage_labels = sorted({chr(cp) for glyph in glyphs for cp in glyph.unicodes if cp >= 32})
-    coverage = {
-        "labels": coverage_labels,
-        "missing_basic": [ch for ch in BASIC if ch not in coverage_labels],
-    }
+    if dingbat:
+        coverage = {
+            "labels": coverage_labels,
+            "dingbats": [ch for ch in coverage_labels if ord(ch) >= DINGBAT_BASE],
+        }
+    else:
+        coverage = {
+            "labels": coverage_labels,
+            "missing_basic": [ch for ch in BASIC if ch not in coverage_labels],
+        }
 
     glyph_report = [
         GlyphReport(
@@ -105,6 +133,7 @@ def run_build(request: BuildRequest, store: BuildStore) -> BuildResult:
         build_id=build_id,
         family=request.family,
         created_at=datetime.now(UTC).isoformat(timespec="seconds"),
+        glyph_set=request.glyph_set,
         metrics=BuildMetrics(
             units_per_em=normalized.metrics.units_per_em,
             cap_height=normalized.metrics.cap_height,
@@ -134,14 +163,14 @@ def run_build(request: BuildRequest, store: BuildStore) -> BuildResult:
     return result
 
 
-def _write_specimen(workdir: Path, files, family: str) -> Path | None:
+def _write_specimen(workdir: Path, files, family: str, samples: list[tuple[str, int]] | None = None) -> Path | None:
     candidates = [item.path for item in files if item.format == "ttf" and item.style == "Regular"]
     if not candidates:
         candidates = [item.path for item in files if item.format == "ttf"]
     if not candidates:
         return None
     try:
-        svg = specimen_svg(candidates[0], family)
+        svg = specimen_svg(candidates[0], family, samples)
     except Exception:  # noqa: BLE001 - a specimen must never fail a build
         return None
     path = workdir / "specimen.svg"

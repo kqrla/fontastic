@@ -58,6 +58,47 @@ def test_plugin_payload_maps_sections_to_unicode():
     assert [g.row for g in glyphs] == [0, 0, 1]  # rows recovered from bounds
 
 
+def test_plugin_payload_maps_standalone_web_rows_onto_main_table():
+    payload = {
+        "sections": [
+            {"type": "uppercase", "chars": [
+                {"label": "A", "vectorPath": TRIANGLE, "bounds": {"x": 0, "y": 0}},
+                {"label": "B", "vectorPath": TRIANGLE, "bounds": {"x": 80, "y": 0}},
+            ]},
+            {"type": "digits", "chars": [{"label": "0", "vectorPath": TRIANGLE, "bounds": {"x": 0, "y": 80}}]},
+            {"type": "punctuation", "chars": [{"label": "!", "vectorPath": TRIANGLE, "bounds": {"x": 80, "y": 80}}]},
+            {"type": "lowercase", "chars": [{"label": "c01", "vectorPath": TRIANGLE, "bounds": {"x": 160, "y": 80}}]},
+        ]
+    }
+    glyphs = read_plugin_payload(payload)
+    assert [g.unicodes[0] for g in glyphs] == [ord("A"), ord("B"), ord("0"), ord("!"), ord("a")]
+
+
+def test_dingbat_payload_maps_shapes_to_private_use_area():
+    payload = {
+        "mode": "dingbat",
+        "textureMode": "crayon",
+        "sections": [{"type": "dingbat", "chars": [
+            {"label": "glyph_0", "vectorPath": TRIANGLE, "bounds": {"x": 0, "y": 0}},
+            {"label": "glyph_1", "vectorPath": TRIANGLE, "bounds": {"x": 80, "y": 0}},
+        ]}],
+    }
+    glyphs = read_plugin_payload(payload)
+    assert [g.unicodes for g in glyphs] == [[0xE000], [0xE001]]
+
+
+def test_bead_payload_keeps_a_to_z_labels():
+    payload = {
+        "mode": "bead",
+        "sections": [{"type": "bead", "chars": [
+            {"label": "glyph_0", "vectorPath": TRIANGLE, "bounds": {"x": 0, "y": 0}},
+            {"label": "glyph_1", "vectorPath": TRIANGLE, "bounds": {"x": 80, "y": 0}},
+        ]}],
+    }
+    glyphs = read_plugin_payload(payload)
+    assert [g.unicodes for g in glyphs] == [[ord("A")], [ord("B")]]
+
+
 def test_svg_files_by_filename():
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="{TRIANGLE}"/></svg>'
     glyphs = read_svg_files({"A.svg": svg, "u0062.svg": svg, "notes.txt": svg})

@@ -39,6 +39,34 @@ class TraceOptions:
     max_side: int = 2400                  # downscale guard
 
 
+# Pens the sources can draw with.  The studio's pen/vector tools already hand
+# over vectors, so they add nothing; the standalone web apps' texture pens
+# leave a rougher raster and get a looser trace.  Explicit options always win.
+PEN_PRESETS: dict[str, dict[str, float | int]] = {
+    "pen": {},
+    "vector": {},
+    "clean": {},
+    "pencil": {"blur_sigma": 1.0, "epsilon": 1.4},
+    "rough": {"epsilon": 2.6},
+    "crayon": {"blur_sigma": 2.0, "dilate_radius": 2, "epsilon": 3.0},
+    "chalk": {"blur_sigma": 2.0, "epsilon": 3.2},
+}
+
+
+def pen_options(pen: str | None) -> dict[str, float | int]:
+    """Trace defaults for a pen name; unknown pens fall back to the plain defaults."""
+    return dict(PEN_PRESETS.get((pen or "").strip().lower(), {}))
+
+
+def trace_options(raw: dict | None = None) -> TraceOptions:
+    """Build options from a request dict, with the pen preset under explicit values."""
+    if not raw:
+        return TraceOptions()
+    merged = {**pen_options(str(raw.get("pen") or "")), **raw}
+    allowed = {key: value for key, value in merged.items() if key in TraceOptions.__dataclass_fields__}
+    return TraceOptions(**allowed)
+
+
 @dataclass
 class Component:
     x: int
@@ -468,7 +496,8 @@ def trace_image(img: Image.Image, options: TraceOptions | None = None) -> TraceR
     if opts.mode == "dingbat":
         types = ["dingbat"] * len(rows)
     elif opts.mode == "bead":
-        types = ["symbol"] * len(rows)
+        # a bead sheet is an A-Z letter sheet drawn with beads
+        types = ["caps"] * len(rows)
     else:
         types = auto_classify(rows)
     if opts.row_types:
@@ -477,6 +506,7 @@ def trace_image(img: Image.Image, options: TraceOptions | None = None) -> TraceR
 
     traced_rows: list[TracedRow] = []
     all_glyphs: list[TracedGlyph] = []
+    bead_index = 0
     for row, row_type in zip(rows, types, strict=False):
         if row_type == "skip":
             continue
@@ -487,7 +517,13 @@ def trace_image(img: Image.Image, options: TraceOptions | None = None) -> TraceR
             if traced is None:
                 continue
             path, contours = traced
-            label = label_char(row_type, idx, total) if row_type != "dingbat" else f"D{idx + 1:02d}"
+            if opts.mode == "bead":
+                label = chr(ord("A") + bead_index) if bead_index < 26 else f"B{bead_index + 1:02d}"
+                bead_index += 1
+            elif row_type == "dingbat":
+                label = f"D{idx + 1:02d}"
+            else:
+                label = label_char(row_type, idx, total)
             glyph = TracedGlyph(
                 label=label,
                 section_type=row_type,

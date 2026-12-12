@@ -53,6 +53,49 @@ def test_build_produces_styles_and_variable_font(tmp_path: Path):
     assert result.variable_fonts[0].axes[0].tag == "wght"
 
 
+def test_dingbat_build_maps_shapes_to_private_use_area(tmp_path: Path):
+    request = BuildRequest(
+        family="Marks",
+        glyph_set="dingbat",
+        sources=[SourceSpec(kind="glyphs", glyphs=[
+            GlyphInput(label="D01", path=PATHS["H"], space="font"),
+            GlyphInput(label="D02", path=PATHS["O"], space="font"),
+        ])],
+        styles=StyleOptions(weights=[400], italic=False),
+        formats=["ttf"],
+        variable=False,
+    )
+    result = run_build(request, BuildStore(tmp_path / "builds"))
+    assert result.glyph_set == "dingbat"
+    assert [glyph.unicode for glyph in result.glyphs] == [0xE000, 0xE001]
+    assert "missing_basic" not in result.coverage
+    assert result.coverage["dingbats"] == ["\ue000", "\ue001"]
+
+    ttf = next(item for item in result.files if item.format == "ttf")
+    font = TTFont(str(tmp_path / "builds" / result.build_id / ttf.name))
+    cmap = font.getBestCmap()
+    assert cmap[0xE000] == "uniE000"
+    assert result.specimen_url
+
+
+def test_dingbat_build_from_standalone_web_payload(tmp_path: Path):
+    request = BuildRequest(
+        family="Web marks",
+        sources=[SourceSpec(kind="web", document={
+            "mode": "dingbat",
+            "sections": [{"type": "dingbat", "chars": [
+                {"label": "glyph_0", "vectorPath": PATHS["H"], "bounds": {"x": 0, "y": 0}},
+                {"label": "glyph_1", "vectorPath": PATHS["O"], "bounds": {"x": 120, "y": 0}},
+            ]}],
+        })],
+        styles=StyleOptions(weights=[400], italic=False),
+        formats=["ttf"],
+        variable=False,
+    )
+    result = run_build(request, BuildStore(tmp_path / "builds"))
+    assert [glyph.unicode for glyph in result.glyphs] == [0xE000, 0xE001]
+
+
 def test_variable_font_has_weight_axis_and_gvar(tmp_path: Path):
     result = run_build(_request(styles=StyleOptions(weights=[400, 600, 700], italic=False)), BuildStore(tmp_path / "builds"))
     variable = next(f for f in result.files if "[wght]" in f.name)

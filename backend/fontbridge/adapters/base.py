@@ -12,12 +12,38 @@ LOWER = "abcdefghijklmnopqrstuvwxyz"
 NUMBERS = "0123456789"
 SYMBOLS = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
 
+# The glyph table every source is classified against.  This is the studio's
+# inventory table (main branch): caps, lower, number, symbol, in that order.
+SECTION_TABLE = ("caps", "lower", "number", "symbol")
+
 CHARSET_BY_SECTION: dict[str, str] = {
     "caps": CAPS,
     "lower": LOWER,
     "number": NUMBERS,
     "symbol": SYMBOLS,
 }
+
+# The standalone web apps and the fork plugin name the same rows differently.
+SECTION_ALIASES: dict[str, str] = {
+    "uppercase": "caps",
+    "capitals": "caps",
+    "lowercase": "lower",
+    "digits": "number",
+    "numbers": "number",
+    "punctuation": "symbol",
+    "symbols": "symbol",
+}
+
+# Dingbat sets have no alphabetic labels, so they land in the private use area.
+DINGBAT_BASE = 0xE000
+
+
+def canonical_section(value: str | None) -> str | None:
+    """Map any source's row name onto the main-branch table name."""
+    if not value:
+        return None
+    key = str(value).strip().lower()
+    return SECTION_ALIASES.get(key, key)
 
 
 @dataclass
@@ -30,6 +56,7 @@ class RawGlyph:
     unicodes: list[int] | None = None
     advance: float | None = None
     row: int | None = None
+    section: str = ""
     source: str = ""
 
 
@@ -51,6 +78,7 @@ def unicodes_for_label(label: str, section: str | None = None, index: int | None
             return [int(label[1:], 16)]
         except ValueError:
             pass
+    section = canonical_section(section)
     if section in CHARSET_BY_SECTION and index is not None:
         charset = CHARSET_BY_SECTION[section]
         if index < len(charset):
