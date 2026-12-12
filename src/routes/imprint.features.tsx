@@ -7,6 +7,7 @@ import {
   Type,
   Download,
   FlaskConical,
+  KeyRound,
   ArrowRight,
 } from "lucide-react";
 
@@ -66,6 +67,13 @@ const features = [
     title: "multi-format export",
     body: "ship to .ttf, .otf, .woff, and .woff2. install locally, embed on your site, or share the file with collaborators.",
     chips: [".ttf", ".otf", ".woff2"],
+  },
+  {
+    icon: KeyRound,
+    marker: "marker-butter",
+    title: "bring your own model",
+    body: "plug in your own vision-model key — any openai-compatible endpoint — and imprint runs on your account. no key needed to look around.",
+    chips: ["byok", "your key", "any endpoint"],
   },
   {
     icon: FlaskConical,

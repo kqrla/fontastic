@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Sparkle, ArrowRight, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
@@ -56,15 +55,6 @@ function AuthPage() {
     }
   };
 
-  const google = async () => {
-    setLoading(true);
-    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    if (r.error) {
-      toast.error(r.error.message ?? "google sign in failed");
-      setLoading(false);
-    }
-  };
-
   return (
     <div
       className="min-h-screen px-4 py-10 md:py-16"
@@ -86,16 +76,8 @@ function AuthPage() {
             {mode === "signin" ? "sign in to keep drawing letters." : "create an account to start a font."}
           </p>
 
-          <button
-            onClick={google}
-            disabled={loading}
-            className="mt-6 w-full rounded-full border border-foreground/40 bg-background px-4 py-2.5 text-sm hover:bg-muted"
-          >
-            continue with google
-          </button>
-
-          <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-            <div className="h-px flex-1 bg-border" /> or email <div className="h-px flex-1 bg-border" />
+          <div className="mt-6 text-xs text-muted-foreground">
+            no account needed to draw or export — sign in only to keep your sketchbook.
           </div>
 
           <form onSubmit={submit} className="space-y-3">

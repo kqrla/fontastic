@@ -36,11 +36,25 @@ function fallbackResult(reason: string): AnalysisResult {
   };
 }
 
+type ByokInput = { apiKey: string; baseUrl?: string; model?: string };
+
 export const analyzeHandwriting = createServerFn({ method: "POST" })
-  .inputValidator((data: { imageUrl: string }) => data)
+  .inputValidator((data: { imageUrl: string; byok?: ByokInput }) => data)
   .handler(async ({ data }): Promise<AnalysisResult> => {
-    const key = process.env.LOVABLE_API_KEY;
-    if (!key) throw new Error("LOVABLE_API_KEY missing");
+    const byokKey = data.byok?.apiKey?.trim();
+    const key = byokKey || process.env.LOVABLE_API_KEY;
+    if (!key) {
+      throw new Error(
+        "No vision model key configured. Add your own key under “bring your own model” on the imprint studio.",
+      );
+    }
+
+    const endpoint = byokKey
+      ? `${(data.byok?.baseUrl?.trim() || "https://api.openai.com/v1").replace(/\/+$/, "")}/chat/completions`
+      : "https://ai.gateway.lovable.dev/v1/chat/completions";
+    const model = byokKey
+      ? data.byok?.model?.trim() || "gpt-4o-mini"
+      : "google/gemini-2.5-flash";
 
     const system = `You are a lettering analysis engine for a font extraction tool.
 The input image may contain ANY kind of lettering: handwriting, a printed
@@ -61,14 +75,14 @@ the glyph is clearly visible in the source, "generated" when it can be
 confidently reconstructed from the style of the visible glyphs, and
 "missing" when there is no reliable basis to infer it.`;
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model,
         messages: [
           { role: "system", content: system },
           {
@@ -79,7 +93,8 @@ confidently reconstructed from the style of the visible glyphs, and
             ],
           },
         ],
-        response_format: { type: "json_object" },
+        // only the gateway is known to support this; other providers rely on the prompt
+        ...(byokKey ? {} : { response_format: { type: "json_object" } }),
       }),
     });
 
@@ -87,13 +102,17 @@ confidently reconstructed from the style of the visible glyphs, and
       const text = await res.text();
       if (res.status === 429) throw new Error("Rate limited, please try again in a moment.");
       if (res.status === 402) throw new Error("AI credits exhausted. Add credits in your workspace.");
-      throw new Error(`AI gateway error ${res.status}: ${text.slice(0, 200)}`);
+      if (res.status === 401 || res.status === 403) {
+        throw new Error("That model key was rejected. Check it under “bring your own model”.");
+      }
+      throw new Error(`vision model error ${res.status}: ${text.slice(0, 200)}`);
     }
 
     const payload = await res.json();
     const content: string = payload?.choices?.[0]?.message?.content ?? "";
     try {
-      const parsed = JSON.parse(content);
+      const cleaned = content.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+      const parsed = JSON.parse(cleaned);
       const known = new Map<string, CharEntry>();
       for (const c of parsed.characters ?? []) {
         if (typeof c?.char === "string") known.set(c.char, c);
